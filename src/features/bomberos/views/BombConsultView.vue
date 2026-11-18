@@ -90,7 +90,6 @@ import BtnBack from '@/shared/components/Button/BtnBack.vue';
 import SectionTitle from '@/shared/components/SectionTitle.vue';
 import BtnTable from '@/shared/components/Button/BtnTable.vue';
 import { useSiteConfigStore } from '@/shared/stores/config.store';
-import { getRolesList } from '@/shared/services/generic.action';
 import Filter from '@/shared/components/Filter.vue';
 import { genericOptionsList } from '@/shared/composables/genericOptionList';
 
@@ -99,6 +98,7 @@ import type {
   BombTableItem,
   InstBombDetail,
 } from '@/features/bomberos/interfaces/bomberos.interfaces';
+import { getRoles } from '@/features/roles/services/roles.action';
 
 const { activeSpinner, desactivateSpinner } = useSiteConfigStore();
 const toast = useToast();
@@ -198,7 +198,7 @@ const changeStatusBomb = async () => {
 const getRolesBomb = async () => {
   if (Object.keys(rolesMap).length > 0) return;
 
-  const res = await getRolesList();
+  const res = await getRoles();
 
   if (res.ok && res.data) {
     res.data.forEach((role: { id: string; name: string }) => {

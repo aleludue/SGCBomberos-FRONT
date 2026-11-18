@@ -105,7 +105,6 @@ import FieldSwitch from '@/shared/components/Inputs/FieldSwitch.vue';
 import FieldDate from '@/shared/components/Inputs/FieldDate.vue';
 import BtnConfirm from '@/shared/components/Button/BtnConfirm.vue';
 import FieldTimeAction from '@/shared/components/Inputs/FieldTimeAction.vue';
-import { getRolesList } from '@/shared/services/generic.action';
 import { useSiteConfigStore } from '@/shared/stores/config.store';
 import { isoToLocalDate } from '@/shared/utils/genericFuntions';
 import { genericOptionsList } from '@/shared/composables/genericOptionList';
@@ -117,6 +116,7 @@ import {
 } from '@/features/bomberos/services/bomberos.action';
 import type { UpdateBombRequest } from '@/features/bomberos/interfaces/bomberos.interfaces';
 import FormAlert from '@/shared/components/FormAlert.vue';
+import { getRoles } from '@/features/roles/services/roles.action';
 
 const toast = useToast();
 const route = useRoute();
@@ -148,12 +148,15 @@ const bombDetails = ref({
 
 onMounted(async () => {
   const [resRol, respBombDet] = await Promise.all([
-    getRolesList(),
+    getRoles(),
     getBombDetail(route.params.id as string),
   ]);
 
   if (resRol.ok && resRol.data) {
-    roleList.value = resRol.data;
+    roleList.value = resRol.data.map((rol) => ({
+      id: rol.id,
+      name: rol.name,
+    }));
   } else {
     toast.error(t('Messages.ErrorLoading'));
     return;

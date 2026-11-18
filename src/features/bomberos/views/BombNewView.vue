@@ -109,7 +109,6 @@ import { useToast } from 'vue-toastification';
 import { useRouter } from 'vue-router';
 
 import { useSiteConfigStore } from '@/shared/stores/config.store';
-import { getRolesList } from '@/shared/services/generic.action';
 import BtnBack from '@/shared/components/Button/BtnBack.vue';
 import SectionTitle from '@/shared/components/SectionTitle.vue';
 import FormTitle from '@/shared/components/FormTitle.vue';
@@ -124,6 +123,7 @@ import FieldNumber from '@/shared/components/Inputs/FieldNumber.vue';
 import { getRanks } from '@/features/institution/services/institution.action';
 import { saveNewBomb } from '@/features/bomberos/services/bomberos.action';
 import type { SaveBombRequest } from '@/features/bomberos/interfaces/bomberos.interfaces';
+import { getRoles } from '@/features/roles/services/roles.action';
 
 const { activeSpinner, desactivateSpinner } = useSiteConfigStore();
 const { t } = useI18n();
@@ -147,10 +147,13 @@ const bombDetails = ref({
 });
 
 onMounted(async () => {
-  const [resRol, resRanks] = await Promise.all([getRolesList(), getRanks()]);
+  const [resRol, resRanks] = await Promise.all([getRoles(), getRanks()]);
 
   if (resRol.ok && resRol.data && resRanks.ok && resRanks.data) {
-    roleList.value = resRol.data;
+    roleList.value = resRol.data.map((rol) => ({
+      id: rol.id,
+      name: rol.name,
+    }));
     rankList.value = resRanks.data;
   } else {
     toast.error(t('Messages.ErrorLoading'));

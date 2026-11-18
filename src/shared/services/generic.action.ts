@@ -43,15 +43,3 @@ export const getDocTypesList = async (): Promise<
     data: resp.data.data,
   };
 };
-
-export const getRolesList = async (): Promise<
-  GenericActionResponse<GenericListResponse['data']>
-> => {
-  const resp = await bffService.get<GenericListResponse>('/generic/roles');
-
-  return {
-    ok: resp.data.success,
-    message: resp.data.message,
-    data: resp.data.data,
-  };
-};
