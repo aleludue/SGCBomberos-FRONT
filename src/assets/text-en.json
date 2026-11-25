@@ -29,6 +29,15 @@
     "Assistance": "Assistance",
     "Turns": "Shifts"
   },
+  "ModuleDescriptions": {
+    "Bomberos": "Module for managing the data of the institution's firefighters.",
+    "Vehicles": "Module for managing the data of the institution's vehicles.",
+    "Tools": "Module for managing the data of the institution's tools.",
+    "Institution": "Module for managing the institution's basic data and system roles.",
+    "Interventions": "Module for managing attended interventions.",
+    "Assistance": "Module for managing firefighter assistance.",
+    "Turns": "Module for managing the institution's shifts."
+  },
   "Messages": {
     "Loading": "Loading...",
     "LoadView": "Loading screen...",
@@ -237,7 +246,8 @@
     "Qualifications": "Califications",
     "ActiveFirefighters": "Active Firefighters",
     "TurnOrder": "Turn Order",
-    "BombTurn": "Firefighters on duty"
+    "BombTurn": "Firefighters on duty",
+    "Modules": "System Modules"
   },
   "SelectOptions": {
     "All": "All",
@@ -370,7 +380,15 @@
     "MenuTitle": "Institution",
     "MenuSubtitle": "Select an option to manage the institution",
     "ManageTitle": "Edit institution",
-    "ManageSubtitle": "Manage the institution's data"
+    "ManageSubtitle": "Manage the institution's data",
+    "RoleTitle": "System Roles",
+    "RoleSubtitle": "Manage the different system roles and their permissions",
+    "RoleNewTitle": "New role",
+    "RoleNewSubtitle": "System role creation screen.",
+    "RoleEditTitle": "Edit role",
+    "RoleEditSubtitle": "System role editing screen.",
+    "RoleDeleteTitle": "Delete role",
+    "RoleDeleteMessage": "Are you sure you want to delete this system role? This action cannot be undone and will remove the role from all users who have it assigned."
   },
   "InterventionViews": {
     "MenuTitle": "Interventions",

@@ -17,11 +17,15 @@ export interface GetSiteModulesResponse extends ApiBaseResponse {
 export interface SiteModulesData {
   id: string;
   name: string;
-  description?: string;
+  icon: string;
 }
 
 export interface SaveRoleRequest {
   name: string;
   detail?: string;
   modules: string[];
+}
+
+export interface GetRoleDetailResponse extends ApiBaseResponse {
+  data: SaveRoleRequest;
 }

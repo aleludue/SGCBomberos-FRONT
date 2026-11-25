@@ -1,5 +1,6 @@
 import { bffService } from '@/api/bffService';
 import type {
+  GetRoleDetailResponse,
   GetRolesResponse,
   GetSiteModulesResponse,
   RolesData,
@@ -10,6 +11,18 @@ import type { GenericActionResponse } from '@/shared/interfaces/common-interface
 
 export const getRoles = async (): Promise<GenericActionResponse<RolesData[]>> => {
   const resp = await bffService.get<GetRolesResponse>('/roles');
+
+  return {
+    ok: resp.data.success,
+    message: resp.data.message,
+    data: resp.data.data,
+  };
+};
+
+export const getRoleDetail = async (
+  id: string,
+): Promise<GenericActionResponse<SaveRoleRequest>> => {
+  const resp = await bffService.get<GetRoleDetailResponse>(`/roles/${id}`);
 
   return {
     ok: resp.data.success,

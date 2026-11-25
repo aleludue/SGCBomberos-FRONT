@@ -29,6 +29,15 @@
     "Assistance": "Asistencia",
     "Turns": "Turnos"
   },
+  "ModuleDescriptions": {
+    "Bomberos": "Modulo destinado a la gestión los datos de los bomberos de la institución.",
+    "Vehicles": "Modulo destinado a la gestión los datos de los los vehículos de la institución.",
+    "Tools": "Modulo destinado a la gestión los datos de las herramientas de la institución.",
+    "Institution": "Modulo destinado a la gestión de los datos base de la institución y los roles del sistema.",
+    "Interventions": "Modulo destinado a la gestión de las intervenciones atendidas.",
+    "Assistance": "Modulo destinado a la gestión de las asistencias de los bomberos.",
+    "Turns": "Modulo destinado a la gestión de los turnos de la institución."
+  },
   "Messages": {
     "Loading": "Cargando...",
     "LoadView": "Cargando pantalla...",
@@ -237,7 +246,8 @@
     "Qualifications": "Calificaciones",
     "ActiveFirefighters": "Bomberos activos",
     "TurnOrder": "Orden de turnos",
-    "BombTurn": "Bomberos en turno"
+    "BombTurn": "Bomberos en turno",
+    "Modules": "Módulos del sistema"
   },
   "SelectOptions": {
     "All": "Todos",
@@ -370,7 +380,15 @@
     "MenuTitle": "Institución",
     "MenuSubtitle": "Selecciona una opción para gestionar la institución",
     "ManageTitle": "Editar institución",
-    "ManageSubtitle": "Gestionar los datos de la institución"
+    "ManageSubtitle": "Gestionar los datos de la institución",
+    "RoleTitle": "Roles del sistema",
+    "RoleSubtitle": "Gestiona los diferentes roles del sistema y sus permisos",
+    "RoleNewTitle": "Nuevo rol",
+    "RoleNewSubtitle": "Pantalla de creación de roles del sistema.",
+    "RoleEditTitle": "Editar rol",
+    "RoleEditSubtitle": "Pantalla de edición de roles del sistema.",
+    "RoleDeleteTitle": "Eliminar rol",
+    "RoleDeleteMessage": "¿Estás seguro de que deseas eliminar este rol del sistema? Esta acción no se puede deshacer y eliminará el rol de todos los usuarios que lo tengan asignado."
   },
   "InterventionViews": {
     "MenuTitle": "Intervenciones",

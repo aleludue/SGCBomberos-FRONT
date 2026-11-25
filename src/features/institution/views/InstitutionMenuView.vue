@@ -14,6 +14,13 @@
         icon="bi-building-gear"
         url="/institution/edit"
       />
+
+      <MenuAction
+        :title="$t('InstitutionViews.RoleTitle')"
+        :subtitle="$t('InstitutionViews.RoleSubtitle')"
+        icon="bi-file-earmark-lock"
+        url="/institution/roles/consult"
+      />
     </div>
 
     <BtnBack :toHome="true" />
