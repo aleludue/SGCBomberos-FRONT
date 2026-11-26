@@ -220,7 +220,8 @@
     "Qualification": "Calificación",
     "Totals": "Totales",
     "Minutes": "Minutos",
-    "Order": "Orden"
+    "Order": "Orden",
+    "DurationDays": "Duración en días"
   },
   "FormSections": {
     "BaseData": "Datos básicos",
@@ -246,7 +247,8 @@
     "ActiveFirefighters": "Bomberos activos",
     "TurnOrder": "Orden de turnos",
     "BombTurn": "Bomberos en turno",
-    "Modules": "Módulos del sistema"
+    "Modules": "Módulos del sistema",
+    "Shortcuts": "Accesos directos"
   },
   "SelectOptions": {
     "All": "Todos",

@@ -327,6 +327,17 @@ footer {
   overflow: hidden;
 }
 
+.sidebar.collapsed .sidebar-link {
+  margin: 6px 12px;
+  padding: 10px 0 !important;
+  justify-content: center;
+  gap: 0;
+}
+
+.sidebar.collapsed .sidebar-link i {
+  margin-right: 0 !important;
+}
+
 .sidebar-link:hover {
   color: var(--brand-primary) !important;
   background: rgba(var(--brand-primary-rgb), 0.1) !important;
@@ -747,6 +758,14 @@ footer {
 }
 
 @media (hover: hover) {
+  .sidebar-link:hover {
+    color: var(--brand-primary) !important;
+    background: rgba(var(--brand-primary-rgb), 0.1) !important;
+    border-left: 3px solid var(--brand-primary);
+    padding-left: 11px !important;
+    transform: translateX(2px);
+  }
+
   .btn-action-manage:hover:not(:disabled) {
     background-color: var(--bs-secondary-bg);
     border-color: var(--bs-secondary-color);

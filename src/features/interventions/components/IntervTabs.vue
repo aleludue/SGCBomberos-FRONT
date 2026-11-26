@@ -172,10 +172,12 @@ onMounted(async () => {
       });
     });
 
-    if (intervId.value) loadEditData();
+    if (intervId.value) await loadEditData();
   } else {
     toast.error(t('Messages.ErrorLoading'));
   }
+
+  desactivateSpinner();
 });
 
 const loadEditData = async () => {

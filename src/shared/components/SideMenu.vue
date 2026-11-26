@@ -1,8 +1,6 @@
 <template>
-  <!-- Navbar Superior Adaptable -->
   <nav class="navbar sticky-top tactical-navbar">
     <div class="container-fluid">
-      <!-- Botón menú móvil adaptable -->
       <button
         class="navbar-toggler d-block d-sm-none btn-noShadow"
         type="button"
@@ -12,23 +10,32 @@
         <span class="navbar-toggler-icon"></span>
       </button>
 
-      <!-- Offcanvas Móvil Adaptable -->
       <div
         class="offcanvas offcanvas-start d-block d-sm-none tactical-offcanvas"
         tabindex="-1"
         id="sideMenuNavbar"
       >
-        <div class="offcanvas-header border-bottom border-secondary-subtle">
-          <h5 class="offcanvas-title fw-bold text-themed-nav">Menú Principal</h5>
-          <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas"></button>
+        <div class="offcanvas-header border-bottom border-secondary-subtle py-3">
+          <div class="d-flex align-items-center gap-2" role="button" @click="goToRoute('/')">
+            <img :src="logoPrincipal" alt="Logo" width="32" height="32" />
+            <span class="offcanvas-title fw-bold fs-5 text-themed-nav">
+              {{ $t('SystemBase.NameLong') }}
+            </span>
+          </div>
+          <button
+            type="button"
+            class="btn-close btn-close-white me-1"
+            data-bs-dismiss="offcanvas"
+          ></button>
         </div>
 
-        <div class="offcanvas-body">
-          <div class="nav flex-column">
+        <div class="offcanvas-body px-2">
+          <div class="nav flex-column gap-1">
             <a
               v-for="item in menuItems"
               :key="item.name"
-              class="sidebar-link text-decoration-none p-3"
+              class="sidebar-link text-decoration-none p-3 d-flex align-items-center"
+              :class="{ active: isActiveRoute(item.route) }"
               role="button"
               data-bs-dismiss="offcanvas"
               @click="goToRoute(item.route)"
@@ -40,17 +47,14 @@
         </div>
       </div>
 
-      <!-- Logo y Título Sistema -->
-      <div class="d-none d-sm-flex align-items-center">
+      <div class="d-none d-sm-flex align-items-center" role="button" @click="goToRoute('/')">
         <img :src="logoPrincipal" alt="Logo" width="40" height="40" />
       </div>
 
-      <h2 class="mb-0 fs-4 text-themed-nav logo-title-text">
-        <span class="d-flex d-sm-none">{{ $t('SystemBase.NameShort') }}</span>
-        <span class="d-none d-sm-flex">{{ $t('SystemBase.NameLong') }}</span>
+      <h2 class="mb-0 fs-4 text-themed-nav logo-title-text" role="button" @click="goToRoute('/')">
+        <span class="d-flex">{{ $t('SystemBase.NameLong') }}</span>
       </h2>
 
-      <!-- Dropdown Usuario Adaptable -->
       <span v-tooltip class="d-inline-block">
         <div class="dropdown">
           <button
@@ -85,7 +89,6 @@
     </div>
   </nav>
 
-  <!-- Sidebar Desktop Adaptable -->
   <nav
     class="sidebar d-none d-sm-flex flex-column position-fixed tactical-sidebar"
     :class="{ collapsed: isCollapsed }"
@@ -94,11 +97,12 @@
       <i class="bi bi-arrow-bar-left"></i>
     </button>
 
-    <div class="nav flex-column">
+    <div class="nav flex-column mt-3">
       <a
         v-for="item in menuItems"
         :key="item.name"
         class="sidebar-link text-decoration-none p-3"
+        :class="{ active: isActiveRoute(item.route) }"
         role="button"
         @click="goToRoute(item.route)"
       >
@@ -111,7 +115,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 
 import { useMenuStore } from '@/shared/stores/menu.store';
@@ -119,6 +123,7 @@ import { siteLogout } from '@/shared/utils/genericFuntions';
 
 const logoPrincipal = new URL('../../assets/LogoPrincipal.png', import.meta.url).href;
 
+const route = useRoute();
 const router = useRouter();
 const menuStore = useMenuStore();
 const isCollapsed = ref(true);
@@ -146,6 +151,14 @@ const goToRoute = async (route: string) => {
 
 const goToNameRoute = async (name: string) => {
   await router.push({ name: name });
+};
+
+const isActiveRoute = (itemRoute: string) => {
+  if (itemRoute === '/') {
+    return route.path === '/';
+  }
+
+  return route.path === itemRoute || route.path.startsWith(`${itemRoute}/`);
 };
 </script>
 

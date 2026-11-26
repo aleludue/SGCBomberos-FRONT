@@ -220,7 +220,8 @@
     "Qualification": "Qualification",
     "Totals": "Totals",
     "Minutes": "Minutes",
-    "Order": "Order"
+    "Order": "Order",
+    "DurationDays": "Duration in days"
   },
   "FormSections": {
     "BaseData": "Basic data",
@@ -246,7 +247,8 @@
     "ActiveFirefighters": "Active Firefighters",
     "TurnOrder": "Turn Order",
     "BombTurn": "Firefighters on duty",
-    "Modules": "System Modules"
+    "Modules": "System Modules",
+    "Shortcuts": "Shortcuts"
   },
   "SelectOptions": {
     "All": "All",

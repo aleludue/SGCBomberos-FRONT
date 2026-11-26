@@ -23,7 +23,7 @@
           />
 
           <FieldNumber
-            :label-text="$t('FormField.Duration')"
+            :label-text="$t('FormField.DurationDays')"
             v-model:num-val="configDet.durationDays"
             field-name="durationDays"
             :is-required="true"

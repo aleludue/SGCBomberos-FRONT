@@ -13,6 +13,7 @@ export interface MenuDetail {
   isMenu: boolean;
   title: string;
   subMenu?: SubMenuDetail[];
+  shortcut: boolean;
 }
 
 export interface SubMenuDetail {
