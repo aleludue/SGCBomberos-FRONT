@@ -29,8 +29,8 @@ export default defineConfig(({ mode }) => {
         },
         includeAssets: ['favicon.ico', 'Icons/*.png'],
         manifest: {
-          name: 'SGC Bomberos',
-          short_name: 'SGCB',
+          name: 'CuartelCloud',
+          short_name: 'CCL',
           description: 'App web dedicada a toda la gestión interna de un cuartel de bomberos.',
           background_color: '#212529',
           theme_color: '#212529',
@@ -41,7 +41,7 @@ export default defineConfig(({ mode }) => {
           orientation: 'portrait',
           protocol_handlers: [
             {
-              protocol: 'web+sgcbomberos',
+              protocol: 'web+cuartelcloud',
               url: `${base}?url=%s`,
             },
           ],

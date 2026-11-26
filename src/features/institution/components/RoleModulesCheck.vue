@@ -63,7 +63,6 @@ const modulesSelected = defineModel<string[]>('modulesSelected');
   transition: color 0.2s ease;
 }
 
-/* Caja del ícono */
 .module-icon-box {
   width: 36px;
   height: 36px;

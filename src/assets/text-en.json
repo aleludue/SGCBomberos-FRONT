@@ -1,8 +1,7 @@
 {
   "SystemBase": {
-    "NameLong": "Firefighter Station Management",
-    "NameShort": "SGCB",
-    "DefaultTitle": "@:{'SystemBase.NameShort'} - Management System"
+    "NameLong": "CuartelCloud",
+    "NameShort": "CCL"
   },
   "Titles": {
     "Home": "@:{'SystemBase.NameShort'} - Home",
@@ -16,7 +15,7 @@
     "Tools": "@:{'SystemBase.NameShort'} - Tools",
     "Institution": "@:{'SystemBase.NameShort'} - Institution",
     "Interventions": "@:{'SystemBase.NameShort'} - Interventions",
-    "Assistance": "@:{'SystemBase.NameShort'} - Assistance",
+    "Assistance": "@:{'SystemBase.NameShort'} - Assistances",
     "Turns": "@:{'SystemBase.NameShort'} - Shifts"
   },
   "Menu": {
@@ -26,7 +25,7 @@
     "Tools": "Tools",
     "Institution": "Institution",
     "Interventions": "Interventions",
-    "Assistance": "Assistance",
+    "Assistance": "Assistances",
     "Turns": "Shifts"
   },
   "ModuleDescriptions": {
@@ -312,7 +311,6 @@
   },
   "BomberosViews": {
     "MenuTitle": "Firefighters",
-    "MenuSubtitle": "Select an option to manage firefighters",
     "ConsultTitle": "Consult",
     "ConsultSubtitle": "View the complete list of registered firefighters and manage their information",
     "RequestsTitle": "Request Management",
@@ -330,7 +328,6 @@
   },
   "VehiclesViews": {
     "MenuTitle": "Vehicles",
-    "MenuSubtitle": "Select an option to manage vehicles",
     "ConsultTitle": "Consult",
     "ConsultSubtitle": "View the complete list of registered vehicles and manage their information",
     "TypesTitle": "Vehicle Types",
@@ -363,7 +360,6 @@
   },
   "ToolsViews": {
     "MenuTitle": "Tools",
-    "MenuSubtitle": "Select an option to manage tools",
     "ConsultTitle": "Consult",
     "ConsultSubtitle": "View the complete list of registered tools and manage their information",
     "TypesTitle": "Tool Types",
@@ -378,7 +374,6 @@
   },
   "InstitutionViews": {
     "MenuTitle": "Institution",
-    "MenuSubtitle": "Select an option to manage the institution",
     "ManageTitle": "Edit institution",
     "ManageSubtitle": "Manage the institution's data",
     "RoleTitle": "System Roles",
@@ -392,7 +387,6 @@
   },
   "InterventionViews": {
     "MenuTitle": "Interventions",
-    "MenuSubtitle": "Select an option to manage interventions",
     "NewTitle": "New intervention",
     "NewSubtitle": "Intervention creation screen",
     "ConsultTitle": "Consult",
@@ -409,7 +403,6 @@
   },
   "AssistanceViews": {
     "MenuTitle": "Assistance",
-    "MenuSubtitle": "Select an option to manage assistance",
     "ConsultTitle": "Consult assistance",
     "ConsultSubtitle": "View and filter the registered assistances.",
     "TypesTitle": "Types of assistance",
@@ -430,7 +423,6 @@
   },
   "TurnsViews": {
     "MenuTitle": "Shifts",
-    "MenuSubtitle": "Select an option to manage shifts.",
     "NewTitle": "New shift",
     "NewSubtitle": "Shift creation screen.",
     "ConsultTitle": "Consult shifts",

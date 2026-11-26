@@ -100,7 +100,11 @@ const loadDataTable = async () => {
 
   if (ok) {
     if (data) {
-      tableData.value = data;
+      tableData.value = data.map((role: RolesData) => ({
+        id: role.id,
+        name: role.name,
+        detail: role.detail == null || role.detail === '' ? '-' : role.detail,
+      }));
     }
   } else {
     toast.error(message ?? t('Messages.ErrorLoading'));

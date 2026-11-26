@@ -2,7 +2,7 @@
   <div class="container">
     <SectionTitle
       :title="$t('BomberosViews.MenuTitle')"
-      :subtitle="$t('BomberosViews.MenuSubtitle')"
+      :subtitle="$t('ModuleDescriptions.Bomberos')"
       :breadcrumb="true"
       :breadcrumbDetail="[{ detail: $t('BomberosViews.MenuTitle') }]"
     />

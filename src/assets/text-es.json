@@ -1,8 +1,7 @@
 {
   "SystemBase": {
-    "NameLong": "Gestión Cuarteles de Bomberos",
-    "NameShort": "SGCB",
-    "DefaultTitle": "@:{'SystemBase.NameShort'} - Sistema de Gestión"
+    "NameLong": "CuartelCloud",
+    "NameShort": "CCL"
   },
   "Titles": {
     "Home": "@:{'SystemBase.NameShort'} - Inicio",
@@ -16,7 +15,7 @@
     "Tools": "@:{'SystemBase.NameShort'} - Herramientas",
     "Institution": "@:{'SystemBase.NameShort'} - Institución",
     "Interventions": "@:{'SystemBase.NameShort'} - Intervenciones",
-    "Assistance": "@:{'SystemBase.NameShort'} - Asistencia",
+    "Assistance": "@:{'SystemBase.NameShort'} - Asistencias",
     "Turns": "@:{'SystemBase.NameShort'} - Turnos"
   },
   "Menu": {
@@ -26,14 +25,14 @@
     "Tools": "Herramientas",
     "Institution": "Institución",
     "Interventions": "Intervenciones",
-    "Assistance": "Asistencia",
+    "Assistance": "Asistencias",
     "Turns": "Turnos"
   },
   "ModuleDescriptions": {
-    "Bomberos": "Modulo destinado a la gestión los datos de los bomberos de la institución.",
-    "Vehicles": "Modulo destinado a la gestión los datos de los los vehículos de la institución.",
-    "Tools": "Modulo destinado a la gestión los datos de las herramientas de la institución.",
-    "Institution": "Modulo destinado a la gestión de los datos base de la institución y los roles del sistema.",
+    "Bomberos": "Modulo destinado a gestionar los datos de los bomberos de la institución.",
+    "Vehicles": "Modulo destinado a gestionar los datos de los los vehículos de la institución.",
+    "Tools": "Modulo destinado a gestionar los datos de las herramientas de la institución.",
+    "Institution": "Modulo destinado a gestionar los datos base de la institución y los roles del sistema.",
     "Interventions": "Modulo destinado a la gestión de las intervenciones atendidas.",
     "Assistance": "Modulo destinado a la gestión de las asistencias de los bomberos.",
     "Turns": "Modulo destinado a la gestión de los turnos de la institución."
@@ -312,7 +311,6 @@
   },
   "BomberosViews": {
     "MenuTitle": "Bomberos",
-    "MenuSubtitle": "Selecciona una opción para gestionar los bomberos",
     "ConsultTitle": "Consulta",
     "ConsultSubtitle": "Consulta el listado completo de bomberos registrados en el sistema y gestiona su información",
     "RequestsTitle": "Gestión de solicitudes",
@@ -330,7 +328,6 @@
   },
   "VehiclesViews": {
     "MenuTitle": "Vehículos",
-    "MenuSubtitle": "Selecciona una opción para gestionar los vehículos",
     "ConsultTitle": "Consulta",
     "ConsultSubtitle": "Consulta el listado completo de vehículos registrados en el sistema y gestiona su información",
     "TypesTitle": "Tipos de Vehículos",
@@ -363,7 +360,6 @@
   },
   "ToolsViews": {
     "MenuTitle": "Herramientas",
-    "MenuSubtitle": "Selecciona una opción para gestionar las herramientas",
     "ConsultTitle": "Consulta",
     "ConsultSubtitle": "Consulta el listado completo de herramientas registradas en el sistema y gestiona su información",
     "TypesTitle": "Tipos de Herramientas",
@@ -378,7 +374,6 @@
   },
   "InstitutionViews": {
     "MenuTitle": "Institución",
-    "MenuSubtitle": "Selecciona una opción para gestionar la institución",
     "ManageTitle": "Editar institución",
     "ManageSubtitle": "Gestionar los datos de la institución",
     "RoleTitle": "Roles del sistema",
@@ -392,7 +387,6 @@
   },
   "InterventionViews": {
     "MenuTitle": "Intervenciones",
-    "MenuSubtitle": "Selecciona una opción para gestionar las intervenciones.",
     "NewTitle": "Nueva intervención",
     "NewSubtitle": "Pantalla de creación de intervenciones.",
     "ConsultTitle": "Consulta",
@@ -409,7 +403,6 @@
   },
   "AssistanceViews": {
     "MenuTitle": "Asistencia",
-    "MenuSubtitle": "Selecciona una opción para gestionar la asistencia.",
     "ConsultTitle": "Consultar asistencias",
     "ConsultSubtitle": "Consulta y filtra las asistencias registradas.",
     "TypesTitle": "Tipos de asistencias",
@@ -430,7 +423,6 @@
   },
   "TurnsViews": {
     "MenuTitle": "Turnos",
-    "MenuSubtitle": "Selecciona una opción para gestionar los turnos.",
     "NewTitle": "Nuevo turno",
     "NewSubtitle": "Pantalla de creación de turno.",
     "ConsultTitle": "Consultar turnos",
