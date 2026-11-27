@@ -11,13 +11,43 @@
     />
 
     <div class="row g-3 mb-4">
-      <div v-if="instDetail.showCard" class="col-12 col-lg-6">
-        <div class="card card-custom h-100">
+      <div v-if="instDetail.showCard || instDetail.isLoadingInst" class="col-12 col-lg-6">
+        <div
+          v-if="instDetail.isLoadingInst"
+          class="card card-custom h-100 placeholder-glow"
+          aria-hidden="true"
+        >
+          <div class="card-header-custom">
+            <span class="placeholder col-5 rounded py-2"></span>
+          </div>
+
+          <div class="card-body p-3 px-sm-4 d-flex flex-column justify-content-between">
+            <div
+              class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary-subtle"
+            >
+              <span class="placeholder col-4 rounded"></span>
+              <span class="placeholder col-5 rounded"></span>
+            </div>
+
+            <div class="row g-3 mt-1">
+              <div v-for="n in 4" :key="n" class="col-6">
+                <div
+                  class="d-flex justify-content-between align-items-center border-bottom border-secondary-subtle pb-2 h-100"
+                >
+                  <span class="placeholder col-6 rounded"></span>
+                  <span class="placeholder col-3 rounded py-2"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div v-else class="card card-custom h-100">
           <div class="card-header-custom">
             <h5 class="m-0 fw-bold">{{ t('BaseViews.HomeInstCardTitle') }}</h5>
           </div>
 
-          <div class="card-body p-3 px-4 d-flex flex-column justify-content-between">
+          <div class="card-body p-3 px-sm-4 d-flex flex-column justify-content-between">
             <FormAlert
               v-if="!instDetail.isApproved"
               :text-detail="t('BaseViews.HomeInstCardAlert')"
@@ -25,7 +55,7 @@
 
             <div
               v-if="instDetail.socialReason"
-              class="info-row d-flex justify-content-between align-items-center py-2 border-bottom border-secondary-subtle"
+              class="info-row d-flex justify-content-between align-items-center py-2 border-bottom border-secondary-subtle gap-2"
             >
               <span class="text-muted-custom small-label fw-bold">
                 {{ t('FormField.SocialReason') }}
@@ -38,7 +68,7 @@
             <div class="row g-3 mt-1">
               <div v-if="instDetail.isApproved" class="col-6">
                 <div
-                  class="info-row d-flex justify-content-between align-items-center border-bottom border-secondary-subtle pb-2 h-100"
+                  class="info-row d-flex justify-content-between align-items-center border-bottom border-secondary-subtle pb-2 h-100 gap-2"
                 >
                   <span class="text-muted-custom small-label fw-bold">
                     {{ t('BaseViews.HomeInstCardBomb') }}
@@ -53,7 +83,7 @@
 
               <div v-if="instDetail.isApproved" class="col-6">
                 <div
-                  class="info-row d-flex justify-content-between align-items-center border-bottom border-secondary-subtle pb-2 h-100"
+                  class="info-row d-flex justify-content-between align-items-center border-bottom border-secondary-subtle pb-2 h-100 gap-2"
                 >
                   <span class="text-muted-custom small-label fw-bold">
                     {{ t('BaseViews.HomeInstCardVehi') }}
@@ -68,7 +98,7 @@
 
               <div class="col-6">
                 <div
-                  class="info-row d-flex justify-content-between align-items-center border-bottom border-secondary-subtle pb-2 h-100"
+                  class="info-row d-flex justify-content-between align-items-center border-bottom border-secondary-subtle pb-2 h-100 gap-2"
                 >
                   <span class="text-muted-custom small-label fw-bold">
                     {{ t('InterventionViews.MonthInterv') }}
@@ -83,7 +113,7 @@
 
               <div class="col-6">
                 <div
-                  class="info-row d-flex justify-content-between align-items-center border-bottom border-secondary-subtle pb-2 h-100"
+                  class="info-row d-flex justify-content-between align-items-center border-bottom border-secondary-subtle pb-2 h-100 gap-2"
                 >
                   <span class="text-muted-custom small-label fw-bold">
                     {{ t('InterventionViews.YearInterv') }}
@@ -100,8 +130,44 @@
         </div>
       </div>
 
-      <div v-if="turnDetail.showCard" class="col-12 col-lg-6">
-        <div class="card card-shift h-100">
+      <div v-if="turnDetail.showCard || turnDetail.isLoadingTurn" class="col-12 col-lg-6">
+        <div
+          v-if="turnDetail.isLoadingTurn"
+          class="card card-shift h-100 placeholder-glow"
+          aria-hidden="true"
+        >
+          <div class="card-header-custom d-flex justify-content-between align-items-center gap-2">
+            <span class="placeholder col-5 rounded py-2"></span>
+            <span class="placeholder col-3 rounded-pill py-2"></span>
+          </div>
+
+          <div class="card-body p-3 px-sm-4 d-flex flex-column justify-content-between">
+            <div class="pb-3 border-bottom border-secondary-subtle">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="placeholder col-3 rounded"></span>
+                <span class="placeholder col-4 rounded"></span>
+              </div>
+
+              <div class="d-flex flex-wrap gap-2">
+                <span class="placeholder col-4 rounded py-2"></span>
+                <span class="placeholder col-5 rounded py-2"></span>
+              </div>
+            </div>
+
+            <div class="row g-2 pt-3 align-items-center">
+              <div class="col-6 d-flex flex-column gap-2">
+                <span class="placeholder col-7 rounded"></span>
+                <span class="placeholder col-9 rounded py-2"></span>
+              </div>
+
+              <div class="col-6 d-flex flex-column align-items-end gap-2">
+                <span class="placeholder col-7 rounded"></span>
+                <span class="placeholder col-8 rounded py-2"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div v-else class="card card-shift h-100">
           <div class="card-header-custom d-flex justify-content-between align-items-center gap-2">
             <h5 class="m-0 fw-bold">{{ t('BaseViews.HomeTurnCardTitle') }}</h5>
             <span class="badge shift-live-badge d-flex align-items-center gap-2 flex-shrink-0">
@@ -225,7 +291,8 @@ const instDetail = reactive({
   quantityVehi: 0,
   quantityIntervMonth: 0,
   quantityIntervYear: 0,
-  showCard: true,
+  showCard: false,
+  isLoadingInst: true,
 });
 
 const userDetail = reactive({
@@ -234,6 +301,7 @@ const userDetail = reactive({
 
 const turnDetail = reactive({
   showCard: false,
+  isLoadingTurn: true,
   activeShift: {
     name: undefined as undefined | string,
     bomberos: [] as string[],
@@ -244,40 +312,56 @@ const turnDetail = reactive({
   },
 });
 
-onMounted(async () => {
-  const [respInst, respTurn] = await Promise.all([getHomeInstDetail(), getHomeTurnDetail()]);
-
-  if (respInst.ok && respInst.data) {
-    if (respInst.data.institution) {
-      instDetail.isApproved = respInst.data.institution.isApproved;
-      instDetail.socialReason = respInst.data.institution.socialReason;
-      instDetail.quantityBomb = respInst.data.institution.quantityBomb;
-      instDetail.quantityVehi = respInst.data.institution.quantityVehi;
-      instDetail.quantityIntervMonth = respInst.data.institution.quantityIntervMonth;
-      instDetail.quantityIntervYear = respInst.data.institution.quantityIntervYear;
-
-      instDetail.showCard = true;
-    } else {
-      instDetail.showCard = false;
-    }
-
-    userDetail.profileIncomplete = respInst.data.user.profileIncomplete;
-  } else {
-    toast.error(t('Messages.ErrorLoading'));
-  }
-
-  if (respTurn.ok && respTurn.data) {
-    turnDetail.activeShift.name = respTurn.data.activeName;
-    turnDetail.activeShift.bomberos = respTurn.data.bombList;
-    turnDetail.nextShift.name = respTurn.data.nextName;
-    turnDetail.nextShift.changeDate = isoToLocalDate(respTurn.data.startDate);
-    turnDetail.showCard = true;
-  } else {
-    toast.error(t('Messages.ErrorLoading'));
-  }
-
+onMounted(() => {
   desactivateSpinner();
+  loadInstDetail();
+  loadTurnDetail();
 });
+
+const loadInstDetail = async () => {
+  instDetail.isLoadingInst = true;
+  try {
+    const respInst = await getHomeInstDetail();
+
+    if (respInst.ok && respInst.data) {
+      if (respInst.data.institution) {
+        instDetail.isApproved = respInst.data.institution.isApproved;
+        instDetail.socialReason = respInst.data.institution.socialReason;
+        instDetail.quantityBomb = respInst.data.institution.quantityBomb;
+        instDetail.quantityVehi = respInst.data.institution.quantityVehi;
+        instDetail.quantityIntervMonth = respInst.data.institution.quantityIntervMonth;
+        instDetail.quantityIntervYear = respInst.data.institution.quantityIntervYear;
+
+        instDetail.showCard = true;
+      }
+      userDetail.profileIncomplete = respInst.data.user.profileIncomplete;
+    } else {
+      toast.error(t('Messages.ErrorLoading'));
+    }
+  } finally {
+    instDetail.isLoadingInst = false;
+  }
+};
+
+const loadTurnDetail = async () => {
+  turnDetail.isLoadingTurn = true;
+  try {
+    const respTurn = await getHomeTurnDetail();
+
+    if (respTurn.ok && respTurn.data) {
+      turnDetail.activeShift.name = respTurn.data.activeName;
+      turnDetail.activeShift.bomberos = respTurn.data.bombList;
+      turnDetail.nextShift.name = respTurn.data.nextName;
+      turnDetail.nextShift.changeDate = isoToLocalDate(respTurn.data.startDate);
+
+      turnDetail.showCard = true;
+    } else {
+      toast.error(t('Messages.ErrorLoading'));
+    }
+  } finally {
+    turnDetail.isLoadingTurn = false;
+  }
+};
 
 const shortcutItems = computed(() => {
   if (!menuStore.menu) return [];
