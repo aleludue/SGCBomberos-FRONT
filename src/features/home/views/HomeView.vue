@@ -100,55 +100,58 @@
         </div>
       </div>
 
-      <div class="col-12" :class="instDetail.showCard ? 'col-lg-6' : 'col-lg-8'">
+      <div v-if="turnDetail.showCard" class="col-12 col-lg-6">
         <div class="card card-shift h-100">
-          <div class="card-header-custom d-flex justify-content-between align-items-center">
-            <h5 class="m-0 fw-bold">Guardia y Turnos</h5>
-            <span class="badge shift-live-badge d-flex align-items-center gap-2">
+          <div class="card-header-custom d-flex justify-content-between align-items-center gap-2">
+            <h5 class="m-0 fw-bold">{{ t('BaseViews.HomeTurnCardTitle') }}</h5>
+            <span class="badge shift-live-badge d-flex align-items-center gap-2 flex-shrink-0">
               <span class="pulse-dot"></span>
-              EN CURSO
+              {{ t('BaseViews.HomeTurnCardState') }}
             </span>
           </div>
 
-          <div class="card-body p-3 px-4 d-flex flex-column justify-content-between">
-            <!-- Turno Activo -->
-            <div class="pb-2 border-bottom border-secondary-subtle">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="text-muted-custom small-label fw-bold">TURNO ACTIVO</span>
-                <span class="fw-bold text-brand-primary fs-6">{{
-                  shiftMock.activeShift.name
-                }}</span>
+          <div class="card-body p-3 px-sm-4 d-flex flex-column justify-content-between">
+            <div class="pb-3 border-bottom border-secondary-subtle">
+              <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                <span class="text-muted-custom small-label fw-bold">
+                  {{ t('BaseViews.HomeTurnCardActive') }}
+                </span>
+                <span class="fw-bold text-brand-primary fs-6 text-end">
+                  {{ turnDetail.activeShift.name }}
+                </span>
               </div>
 
-              <!-- Chips de bomberos en guardia -->
               <div class="d-flex flex-wrap gap-2">
                 <span
-                  v-for="bombero in shiftMock.activeShift.bomberos"
+                  v-for="bombero in turnDetail.activeShift.bomberos"
                   :key="bombero"
-                  class="badge bg-body-secondary border border-secondary-subtle text-body fw-normal py-1 px-2"
+                  class="badge bg-body-secondary border border-secondary-subtle text-body fw-normal py-1 px-2 text-truncate mw-100"
                 >
                   <i class="bi bi-person-fill me-1 text-secondary"></i>{{ bombero }}
                 </span>
               </div>
             </div>
 
-            <!-- Próximo Turno y Fecha de Cambio -->
-            <div class="row g-2 pt-2 align-items-center">
-              <div class="col-12 col-sm-6">
+            <div class="row g-2 pt-3 align-items-center">
+              <div class="col-6">
                 <div class="d-flex flex-column">
-                  <span class="text-muted-custom small-label fw-bold">PRÓXIMO TURNO</span>
-                  <span class="fw-semibold text-body mt-1">
-                    {{ shiftMock.nextShift.name }}
+                  <span class="text-muted-custom small-label fw-bold">
+                    {{ t('BaseViews.HomeTurnCardNext') }}
+                  </span>
+                  <span class="fw-semibold text-body mt-1 text-truncate">
+                    {{ turnDetail.nextShift.name }}
                   </span>
                 </div>
               </div>
 
-              <div class="col-12 col-sm-6">
-                <div class="d-flex flex-column text-sm-end">
-                  <span class="text-muted-custom small-label fw-bold">CAMBIO DE GUARDIA</span>
+              <div class="col-6">
+                <div class="d-flex flex-column text-end">
+                  <span class="text-muted-custom small-label fw-bold">
+                    {{ t('BaseViews.HomeTurnCardGuardChange') }}
+                  </span>
                   <span class="fw-semibold text-body mt-1">
                     <i class="bi bi-calendar-event me-1 text-brand-primary"></i>
-                    {{ shiftMock.nextShift.changeDate }}
+                    {{ turnDetail.nextShift.changeDate }}
                   </span>
                 </div>
               </div>
@@ -198,9 +201,10 @@ import { useSiteConfigStore } from '@/shared/stores/config.store';
 import FormAlert from '@/shared/components/FormAlert.vue';
 import FormTitle from '@/shared/components/FormTitle.vue';
 
-import { getHomeDetail } from '@/features/home/services/home.action';
+import { getHomeInstDetail, getHomeTurnDetail } from '@/features/home/services/home.action';
 import { useRouter } from 'vue-router';
 import { useMenuStore } from '@/shared/stores/menu.store';
+import { isoToLocalDate } from '@/shared/utils/genericFuntions';
 
 const { t } = useI18n();
 const authStore = useAuthStore();
@@ -228,35 +232,46 @@ const userDetail = reactive({
   profileIncomplete: false,
 });
 
-const shiftMock = reactive({
+const turnDetail = reactive({
+  showCard: false,
   activeShift: {
-    name: 'Guardia Alfa',
-    bomberos: ['A. Ludueña', 'M. Gómez', 'L. Fernández'],
+    name: undefined as undefined | string,
+    bomberos: [] as string[],
   },
   nextShift: {
-    name: 'Guardia Bravo',
-    changeDate: 'Sáb 28 Nov - 08:00 hs',
+    name: undefined as undefined | string,
+    changeDate: undefined as undefined | string,
   },
 });
 
 onMounted(async () => {
-  const { ok, data } = await getHomeDetail();
+  const [respInst, respTurn] = await Promise.all([getHomeInstDetail(), getHomeTurnDetail()]);
 
-  if (ok && data) {
-    if (data.institution) {
-      instDetail.isApproved = data.institution.isApproved;
-      instDetail.socialReason = data.institution.socialReason;
-      instDetail.quantityBomb = data.institution.quantityBomb;
-      instDetail.quantityVehi = data.institution.quantityVehi;
-      instDetail.quantityIntervMonth = data.institution.quantityIntervMonth;
-      instDetail.quantityIntervYear = data.institution.quantityIntervYear;
+  if (respInst.ok && respInst.data) {
+    if (respInst.data.institution) {
+      instDetail.isApproved = respInst.data.institution.isApproved;
+      instDetail.socialReason = respInst.data.institution.socialReason;
+      instDetail.quantityBomb = respInst.data.institution.quantityBomb;
+      instDetail.quantityVehi = respInst.data.institution.quantityVehi;
+      instDetail.quantityIntervMonth = respInst.data.institution.quantityIntervMonth;
+      instDetail.quantityIntervYear = respInst.data.institution.quantityIntervYear;
 
       instDetail.showCard = true;
     } else {
       instDetail.showCard = false;
     }
 
-    userDetail.profileIncomplete = data.user.profileIncomplete;
+    userDetail.profileIncomplete = respInst.data.user.profileIncomplete;
+  } else {
+    toast.error(t('Messages.ErrorLoading'));
+  }
+
+  if (respTurn.ok && respTurn.data) {
+    turnDetail.activeShift.name = respTurn.data.activeName;
+    turnDetail.activeShift.bomberos = respTurn.data.bombList;
+    turnDetail.nextShift.name = respTurn.data.nextName;
+    turnDetail.nextShift.changeDate = isoToLocalDate(respTurn.data.startDate);
+    turnDetail.showCard = true;
   } else {
     toast.error(t('Messages.ErrorLoading'));
   }
@@ -284,7 +299,7 @@ const goToRoute = async (route: string) => {
 
 <style lang="css" scoped>
 .card-custom {
-  border: 1px solid var(--brand-primary) !important;
+  border: 1px solid var(--bs-border-color);
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);

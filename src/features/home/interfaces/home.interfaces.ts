@@ -1,6 +1,6 @@
 import type { ApiBaseResponse } from '@/shared/interfaces/common-interface';
 
-export interface GetHomeDetailResponse extends ApiBaseResponse {
+export interface GetHomeInstDetailResponse extends ApiBaseResponse {
   data: HomeDetail;
 }
 
@@ -20,4 +20,15 @@ export interface HomeInstDetail {
 
 export interface HomeUserDetail {
   profileIncomplete: boolean;
+}
+
+export interface GetHomeTurnDetailResponse extends ApiBaseResponse {
+  data: HomeTurnDetail;
+}
+
+export interface HomeTurnDetail {
+  activeName: string;
+  bombList: string[];
+  nextName: string;
+  startDate: string;
 }
