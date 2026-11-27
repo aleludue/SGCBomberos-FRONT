@@ -255,12 +255,26 @@ footer {
 }
 
 .fondo-container {
-  background-image: url('./FondoLogin.png');
+  position: relative;
+  background-image: url('./FondoLogin.jpg');
   background-size: cover;
-  background-position: center;
+  background-position: center center;
   background-repeat: no-repeat;
-  width: 100%;
-  min-height: 100svh;
+  min-width: 100vw;
+  min-height: 100vh;
+}
+
+@media (max-width: 1400px) {
+  .fondo-container {
+    background-image: url('./FondoLoginMobile.jpg');
+    background-position: center bottom;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .fondo-container {
+    background-position: 30% bottom !important;
+  }
 }
 
 .main {

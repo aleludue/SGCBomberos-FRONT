@@ -151,4 +151,33 @@ const logNewUser = (email: string) => {
 .login-card-tactical :deep(h3) {
   color: var(--bs-body-color) !important;
 }
+
+@media (max-width: 575.98px) {
+  .style-login-viewport {
+    padding-top: 1.25rem !important;
+  }
+
+  .login-card-tactical {
+    padding: 1.25rem 1rem !important;
+  }
+
+  .login-card-tactical :deep(img) {
+    max-height: 75px !important;
+    width: auto;
+  }
+
+  .login-card-tactical :deep(h1),
+  .login-card-tactical :deep(h2) {
+    font-size: 1.4rem !important;
+    margin-bottom: 0.5rem !important;
+  }
+
+  .login-card-tactical :deep(.form-control) {
+    padding: 0.55rem 0.85rem !important;
+  }
+
+  .login-card-tactical :deep(button[type='submit']) {
+    padding: 0.6rem 1.5rem !important;
+  }
+}
 </style>
