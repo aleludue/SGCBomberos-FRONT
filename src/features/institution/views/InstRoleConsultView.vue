@@ -11,38 +11,39 @@
     />
 
     <div class="d-flex flex-column gap-2">
-      <div class="row row-cols-2 row-cols-sm-auto g-2">
-        <BtnTable
-          :activeBtn="true"
-          btnClass="btn-action-add"
-          icon="bi-file-earmark-plus"
-          :text="$t('Buttons.Add')"
-          @click="addRole"
-        />
-
-        <BtnTable
-          :activeBtn="selectedRowId !== ''"
-          btnClass="btn-action-edit"
-          icon="bi-pencil-square"
-          :text="t('Buttons.Edit')"
-          @applyAction="editRole"
-        />
-
-        <BtnTable
-          :activeBtn="selectedRowId !== ''"
-          btnClass="btn-action-delete"
-          icon="bi-file-earmark-minus"
-          :text="t('Buttons.Delete')"
-          data-bs-toggle="modal"
-          data-bs-target="#roleDeleteModal"
-        />
-      </div>
-
       <Table
         :tableHeads="tableHeads"
         :tableData="tableData"
+        :loading="loadingDataTable"
         v-model:select-row-id="selectedRowId"
-      />
+      >
+        <div class="row row-cols-2 row-cols-sm-auto g-2 mx-0">
+          <BtnTable
+            :activeBtn="true"
+            btnClass="btn-action-add"
+            icon="bi-file-earmark-plus"
+            :text="$t('Buttons.Add')"
+            @click="addRole"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-edit"
+            icon="bi-pencil-square"
+            :text="t('Buttons.Edit')"
+            @applyAction="editRole"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-delete"
+            icon="bi-file-earmark-minus"
+            :text="t('Buttons.Delete')"
+            data-bs-toggle="modal"
+            data-bs-target="#roleDeleteModal"
+          />
+        </div>
+      </Table>
     </div>
 
     <BtnBack :toHome="false" />
@@ -86,13 +87,15 @@ const tableData = ref<RolesData[]>([]);
 const selectedRowId = ref('');
 const tableHeads = [t('FormField.Name'), t('FormField.Detail')];
 const roleDeleteModalRef = ref<InstanceType<typeof ModalBase> | null>(null);
+const loadingDataTable = ref(true);
 
 onMounted(async () => {
-  await loadDataTable();
   desactivateSpinner();
+  await loadDataTable();
 });
 
 const loadDataTable = async () => {
+  loadingDataTable.value = true;
   tableData.value = [];
   selectedRowId.value = '';
 
@@ -109,6 +112,8 @@ const loadDataTable = async () => {
   } else {
     toast.error(message ?? t('Messages.ErrorLoading'));
   }
+
+  loadingDataTable.value = false;
 };
 
 const clearSelect = () => {

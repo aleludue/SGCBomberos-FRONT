@@ -11,37 +11,38 @@
     />
 
     <div class="d-flex flex-column gap-2">
-      <div class="row row-cols-2 row-cols-sm-auto g-2">
-        <BtnTable
-          :activeBtn="selectedRowId !== ''"
-          btnClass="btn-action-approve"
-          icon="bi-check-circle"
-          :text="$t('Buttons.Approve')"
-          @applyAction="manageUser(true)"
-        />
-
-        <BtnTable
-          :activeBtn="selectedRowId !== ''"
-          btnClass="btn-action-reject"
-          icon="bi-x-circle"
-          :text="$t('Buttons.Reject')"
-          @applyAction="manageUser(false)"
-        />
-
-        <BtnTable
-          :activeBtn="selectedRowId !== ''"
-          btnClass="btn-action-info"
-          icon="bi-eye"
-          :text="t('Buttons.Show')"
-          @click="showInterv"
-        />
-      </div>
-
       <Table
         :tableHeads="tableHeads"
         :tableData="tableData"
+        :loading="loadingDataTable"
         v-model:select-row-id="selectedRowId"
-      />
+      >
+        <div class="row row-cols-2 row-cols-sm-auto g-2 mx-0">
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-approve"
+            icon="bi-check-circle"
+            :text="$t('Buttons.Approve')"
+            @applyAction="manageUser(true)"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-reject"
+            icon="bi-x-circle"
+            :text="$t('Buttons.Reject')"
+            @applyAction="manageUser(false)"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-info"
+            icon="bi-eye"
+            :text="t('Buttons.Show')"
+            @click="showInterv"
+          />
+        </div>
+      </Table>
     </div>
 
     <BtnBack :toHome="false" />
@@ -79,15 +80,18 @@ const tableHeads = [
   t('FormField.Creator'),
   t('FormField.CommandChief'),
 ];
+
 const tableData = ref<IntervData[]>([]);
 const selectedRowId = ref('');
+const loadingDataTable = ref(true);
 
-onMounted(async () => {
-  await loadDataTable();
+onMounted(() => {
   desactivateSpinner();
+  loadDataTable();
 });
 
 const loadDataTable = async () => {
+  loadingDataTable.value = true;
   tableData.value = [];
   selectedRowId.value = '';
 
@@ -107,6 +111,8 @@ const loadDataTable = async () => {
   } else {
     toast.error(message ?? t('Messages.ErrorLoading'));
   }
+
+  loadingDataTable.value = false;
 };
 
 const showInterv = async () => {
@@ -127,14 +133,14 @@ const manageUser = async (isApprove: boolean) => {
 
   const { ok, message } = await updateIntervStatus(selectedRowId.value, isApprove);
 
-  if (!ok) {
+  desactivateSpinner();
+
+  if (ok) {
+    toast.success(message);
+    loadDataTable();
+  } else {
     toast.error(message || t('Messages.ErrorUpdate'));
     return;
   }
-
-  toast.success(message);
-  await loadDataTable();
-
-  desactivateSpinner();
 };
 </script>

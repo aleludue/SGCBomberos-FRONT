@@ -14,7 +14,7 @@
       <Filter
         :active-filters-count="activeFiltersCount"
         @clear-filter="filterClear"
-        @apply-filter="filterVehi"
+        @apply-filter="loadDataTable"
       >
         <div class="row g-3">
           <FieldText
@@ -47,38 +47,39 @@
         </div>
       </Filter>
 
-      <div class="row row-cols-2 row-cols-sm-auto g-2">
-        <BtnTable
-          :activeBtn="true"
-          btnClass="btn-action-add"
-          icon="bi-file-earmark-plus"
-          :text="$t('Buttons.Add')"
-          @click="addVehi"
-        />
-
-        <BtnTable
-          :activeBtn="selectedRowId !== ''"
-          btnClass="btn-action-edit"
-          icon="bi-pencil-square"
-          :text="t('Buttons.Edit')"
-          @click="editVehi"
-        />
-
-        <BtnTable
-          :activeBtn="selectedRowId !== ''"
-          btnClass="btn-action-delete"
-          icon="bi-file-earmark-minus"
-          :text="t('Buttons.Delete')"
-          data-bs-toggle="modal"
-          data-bs-target="#vehiDeleteModal"
-        />
-      </div>
-
       <Table
         :tableHeads="tableHeads"
         :tableData="tableData"
+        :loading="loadingDataTable"
         v-model:select-row-id="selectedRowId"
-      />
+      >
+        <div class="row row-cols-2 row-cols-sm-auto g-2 mx-0">
+          <BtnTable
+            :activeBtn="true"
+            btnClass="btn-action-add"
+            icon="bi-file-earmark-plus"
+            :text="$t('Buttons.Add')"
+            @click="addVehi"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-edit"
+            icon="bi-pencil-square"
+            :text="t('Buttons.Edit')"
+            @click="editVehi"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-delete"
+            icon="bi-file-earmark-minus"
+            :text="t('Buttons.Delete')"
+            data-bs-toggle="modal"
+            data-bs-target="#vehiDeleteModal"
+          />
+        </div>
+      </Table>
     </div>
 
     <BtnBack :toHome="false" />
@@ -186,6 +187,7 @@ const vehiTypeList = ref<{ id: string; name: string }[]>([allVehiTypes]);
 const statusList = genericOptionsList().statusList;
 const stockModeSelect = ref<boolean>(true);
 const vehiDeleteModalRef = ref<InstanceType<typeof ModalBase> | null>(null);
+const loadingDataTable = ref(true);
 
 const currentFilters = reactive({
   type: '9999' as string,
@@ -212,7 +214,8 @@ onMounted(async () => {
     ];
   }
 
-  filterVehi();
+  desactivateSpinner();
+  loadDataTable();
 });
 
 const activeFiltersCount = computed(() => {
@@ -225,10 +228,11 @@ const activeFiltersCount = computed(() => {
 });
 
 const loadDataTable = async () => {
+  loadingDataTable.value = true;
   tableData.value = [];
   selectedRowId.value = '';
 
-  const vehicles = await getVehicles(
+  const { ok, data, message } = await getVehicles(
     currentFilters.searchTerm === '' ? null : currentFilters.searchTerm,
     currentFilters.type === '9999' ? null : currentFilters.type,
     currentFilters.status === 1 ? null : currentFilters.status === 2,
@@ -237,11 +241,13 @@ const loadDataTable = async () => {
       : currentFilters.internalNum,
   );
 
-  if (vehicles.ok) {
-    tableData.value = vehicles.data ?? [];
+  if (ok) {
+    tableData.value = data ?? [];
   } else {
-    toast.error(vehicles.message ?? t('Messages.ErrorLoading'));
+    toast.error(message ?? t('Messages.ErrorLoading'));
   }
+
+  loadingDataTable.value = false;
 };
 
 const addVehi = async () => {
@@ -261,13 +267,7 @@ const filterClear = () => {
   currentFilters.type = '9999';
   currentFilters.searchTerm = '';
   currentFilters.status = 1;
-  activeSpinner(t('Messages.Filter'));
-  filterVehi();
-};
-
-const filterVehi = async () => {
-  await loadDataTable();
-  desactivateSpinner();
+  loadDataTable();
 };
 
 const confDelete = handleSubmit(async () => {
@@ -280,18 +280,16 @@ const confDelete = handleSubmit(async () => {
       vehiModalDet.movDescription,
     );
 
+    desactivateSpinner();
+
     if (ok) {
       toast.success(message);
       resetModal();
       vehiDeleteModalRef.value?.close();
-
-      activeSpinner(t('Messages.Loading'));
-      filterVehi();
+      loadDataTable();
     } else {
       toast.error(message || t('Messages.ErrorUpdate'));
     }
-
-    desactivateSpinner();
   }
 });
 

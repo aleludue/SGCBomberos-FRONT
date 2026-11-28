@@ -125,9 +125,9 @@ const tableHeads = [
   t('FormField.Role'),
 ];
 
-onMounted(async () => {
+onMounted(() => {
   desactivateSpinner();
-  await loadDataTable();
+  loadDataTable();
 });
 
 const activeFiltersCount = computed(() => {
@@ -140,7 +140,6 @@ const activeFiltersCount = computed(() => {
 
 const loadDataTable = async () => {
   loadingDataTable.value = true;
-
   tableData.value = [];
   selectedRowId.value = '';
 

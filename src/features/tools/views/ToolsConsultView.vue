@@ -14,7 +14,7 @@
       <Filter
         :active-filters-count="activeFiltersCount"
         @clear-filter="filterClear"
-        @apply-filter="filterTool"
+        @apply-filter="loadDataTable"
       >
         <div class="row g-3">
           <FieldText
@@ -41,40 +41,42 @@
         </div>
       </Filter>
 
-      <div class="row row-cols-2 row-cols-sm-auto g-2">
-        <BtnTable
-          :activeBtn="true"
-          btnClass="btn-action-add"
-          icon="bi-file-earmark-plus"
-          :text="$t('Buttons.Add')"
-          @click="clearSelectedTool"
-          data-bs-toggle="modal"
-          data-bs-target="#toolManageModal"
-        />
-
-        <BtnTable
-          :activeBtn="activeTool !== null"
-          btnClass="btn-action-edit"
-          icon="bi-pencil-square"
-          :text="t('Buttons.Edit')"
-          data-bs-toggle="modal"
-          data-bs-target="#toolManageModal"
-        />
-
-        <BtnTable
-          :activeBtn="activeTool !== null"
-          btnClass="btn-action-info"
-          icon="bi-bar-chart-steps"
-          :text="t('Buttons.StockMovements')"
-          @click="goToolMovements"
-        />
-      </div>
-
       <Table
         :tableHeads="tableHeads"
         :tableData="tableData"
+        :loading="loadingDataTable"
         v-model:select-row-id="selectedRowId"
-      />
+      >
+        <div class="row row-cols-2 row-cols-sm-auto g-2 mx-0">
+          <BtnTable
+            :activeBtn="true"
+            btnClass="btn-action-add"
+            icon="bi-file-earmark-plus"
+            :text="$t('Buttons.Add')"
+            @click="clearSelectedTool"
+            data-bs-toggle="modal"
+            data-bs-target="#toolManageModal"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-edit"
+            icon="bi-pencil-square"
+            :text="t('Buttons.Edit')"
+            @click="editSelectedTool"
+            data-bs-toggle="modal"
+            data-bs-target="#toolManageModal"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-info"
+            icon="bi-bar-chart-steps"
+            :text="t('Buttons.StockMovements')"
+            @click="goToolMovements"
+          />
+        </div>
+      </Table>
     </div>
 
     <BtnBack :toHome="false" />
@@ -83,7 +85,7 @@
       :id="activeTool?.id"
       :tool-det="activeTool"
       :type-list="toolsTypeList"
-      @confirm="modalResult"
+      @confirm="loadDataTable"
       @cancel="clearSelectedTool"
     />
   </div>
@@ -91,7 +93,7 @@
 
 <script lang="ts" setup>
 import { useI18n } from 'vue-i18n';
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useToast } from 'vue-toastification';
 import { useRouter } from 'vue-router';
 
@@ -110,7 +112,7 @@ import { getTools } from '@/features/tools/services/tools.actions';
 import ToolManageModal from '@/features/tools/components/ToolManageModal.vue';
 import { getToolTypes } from '@/features/tools/services/toolType.action';
 
-const { activeSpinner, desactivateSpinner } = useSiteConfigStore();
+const { desactivateSpinner } = useSiteConfigStore();
 const { t } = useI18n();
 const toast = useToast();
 const router = useRouter();
@@ -128,6 +130,7 @@ const toolsTypeListFilter = ref<{ id: string; name: string }[]>([allToolsTypes])
 const toolsTypeList = ref<{ id: string; name: string }[]>([]);
 const selectedRowId = ref('');
 const stockList = genericOptionsList().stockList;
+const loadingDataTable = ref(true);
 
 const currentFilters = reactive({
   inStock: 1 as number,
@@ -136,8 +139,6 @@ const currentFilters = reactive({
 });
 
 onMounted(async () => {
-  await loadDataTable();
-
   toolsTypeListFilter.value = [allToolsTypes];
   toolsTypeList.value = [];
 
@@ -155,6 +156,7 @@ onMounted(async () => {
   }
 
   desactivateSpinner();
+  loadDataTable();
 });
 
 const activeFiltersCount = computed(() => {
@@ -166,8 +168,9 @@ const activeFiltersCount = computed(() => {
 });
 
 const loadDataTable = async () => {
+  loadingDataTable.value = true;
   tableData.value = [];
-  activeTool.value = null;
+  clearSelectedTool();
 
   const tools = await getTools(
     currentFilters.type === '9999' ? null : currentFilters.type,
@@ -188,6 +191,8 @@ const loadDataTable = async () => {
   } else {
     toast.error(tools.message ?? t('Messages.ErrorLoading'));
   }
+
+  loadingDataTable.value = false;
 };
 
 const clearSelectedTool = async () => {
@@ -196,33 +201,21 @@ const clearSelectedTool = async () => {
 };
 
 const goToolMovements = async () => {
-  if (activeTool.value) {
-    await router.push(`/tools/${activeTool.value.id}/movements`);
+  if (selectedRowId.value) {
+    await router.push(`/tools/${selectedRowId.value}/movements`);
   } else {
     toast.error(t('Validations.NoSelected'));
   }
-};
-
-const modalResult = async () => {
-  activeSpinner(t('Messages.Loading'));
-  await loadDataTable();
-  desactivateSpinner();
 };
 
 const filterClear = () => {
   currentFilters.inStock = 1;
   currentFilters.type = '9999';
   currentFilters.searchTerm = '';
-  filterTool();
+  loadDataTable();
 };
 
-const filterTool = async () => {
-  activeSpinner(t('Messages.Filter'));
-  await loadDataTable();
-  desactivateSpinner();
+const editSelectedTool = () => {
+  activeTool.value = tableData.value.find((tl) => tl.id === selectedRowId.value) || null;
 };
-
-watch(selectedRowId, (newId: string) => {
-  activeTool.value = tableData.value.find((tl) => tl.id === newId) || null;
-});
 </script>

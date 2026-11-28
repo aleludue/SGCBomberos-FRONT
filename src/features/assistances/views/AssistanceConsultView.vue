@@ -14,7 +14,7 @@
       <Filter
         :active-filters-count="activeFiltersCount"
         @clear-filter="filterClear"
-        @apply-filter="filterAssist"
+        @apply-filter="loadDataTable"
       >
         <div class="row g-3">
           <FieldDate
@@ -41,38 +41,39 @@
         </div>
       </Filter>
 
-      <div class="row row-cols-2 row-cols-sm-auto g-2">
-        <BtnTable
-          :activeBtn="true"
-          btnClass="btn-action-add"
-          icon="bi-file-earmark-plus"
-          :text="$t('Buttons.Add')"
-          @click="addAssist"
-        />
-
-        <BtnTable
-          :activeBtn="selectedRowId !== ''"
-          btnClass="btn-action-edit"
-          icon="bi-pencil-square"
-          :text="t('Buttons.Edit')"
-          @applyAction="editAssist"
-        />
-
-        <BtnTable
-          :activeBtn="selectedRowId !== ''"
-          btnClass="btn-action-delete"
-          icon="bi-file-earmark-minus"
-          :text="t('Buttons.Delete')"
-          data-bs-toggle="modal"
-          data-bs-target="#assistDeleteModal"
-        />
-      </div>
-
       <Table
         :tableHeads="tableHeads"
         :tableData="tableData"
+        :loading="loadingDataTable"
         v-model:select-row-id="selectedRowId"
-      />
+      >
+        <div class="row row-cols-2 row-cols-sm-auto g-2 mx-0">
+          <BtnTable
+            :activeBtn="true"
+            btnClass="btn-action-add"
+            icon="bi-file-earmark-plus"
+            :text="$t('Buttons.Add')"
+            @click="addAssist"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-edit"
+            icon="bi-pencil-square"
+            :text="t('Buttons.Edit')"
+            @applyAction="editAssist"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-delete"
+            icon="bi-file-earmark-minus"
+            :text="t('Buttons.Delete')"
+            data-bs-toggle="modal"
+            data-bs-target="#assistDeleteModal"
+          />
+        </div>
+      </Table>
     </div>
 
     <BtnBack :toHome="false" />
@@ -124,6 +125,7 @@ const typeList = ref<{ id: string; name: string }[]>([]);
 const tableData = ref<AssistData[]>([]);
 const selectedRowId = ref('');
 const assistDeleteModalRef = ref<InstanceType<typeof ModalBase> | null>(null);
+const loadingDataTable = ref(true);
 
 const currentFilters = reactive({
   typeId: '' as string | null,
@@ -150,11 +152,12 @@ onMounted(async () => {
     toast.error(t('Messages.ErrorLoading'));
   }
 
-  await loadDataTable();
   desactivateSpinner();
+  await loadDataTable();
 });
 
 const loadDataTable = async () => {
+  loadingDataTable.value = true;
   tableData.value = [];
   selectedRowId.value = '';
 
@@ -177,6 +180,8 @@ const loadDataTable = async () => {
   } else {
     toast.error(message ?? t('Messages.ErrorLoading'));
   }
+
+  loadingDataTable.value = false;
 };
 
 const activeFiltersCount = computed(() => {
@@ -187,17 +192,11 @@ const activeFiltersCount = computed(() => {
   return count;
 });
 
-const filterClear = () => {
+const filterClear = async () => {
   currentFilters.typeId = '';
   currentFilters.dateFrom = new Date(new Date().setMonth(new Date().getMonth() - 1));
   currentFilters.dateTo = new Date();
-  filterAssist();
-};
-
-const filterAssist = async () => {
-  activeSpinner(t('Messages.Filter'));
   await loadDataTable();
-  desactivateSpinner();
 };
 
 const addAssist = async () => {

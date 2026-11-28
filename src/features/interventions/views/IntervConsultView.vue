@@ -14,7 +14,7 @@
       <Filter
         :active-filters-count="activeFiltersCount"
         @clear-filter="filterClear"
-        @apply-filter="filterInterv"
+        @apply-filter="loadDataTable"
       >
         <div class="row g-3">
           <FieldDate
@@ -40,55 +40,56 @@
         </div>
       </Filter>
 
-      <div class="row row-cols-2 row-cols-sm-auto g-2">
-        <BtnTable
-          :activeBtn="true"
-          btnClass="btn-action-add"
-          icon="bi-file-earmark-plus"
-          :text="$t('Buttons.Add')"
-          @click="addInterv"
-        />
-
-        <BtnTable
-          :activeBtn="
-            selectedRowId !== '' &&
-            tableData.find((x) => x.id == selectedRowId)?.status == 'Borrador'
-          "
-          btnClass="btn-action-edit"
-          icon="bi-pencil-square"
-          :text="t('Buttons.Edit')"
-          @click="editInterv"
-        />
-
-        <BtnTable
-          :activeBtn="
-            selectedRowId !== '' &&
-            tableData.find((x) => x.id == selectedRowId)?.status == 'Borrador'
-          "
-          btnClass="btn-action-delete"
-          icon="bi-file-earmark-minus"
-          :text="t('Buttons.Delete')"
-          data-bs-toggle="modal"
-          data-bs-target="#intervDeleteModal"
-        />
-
-        <BtnTable
-          :activeBtn="
-            selectedRowId !== '' &&
-            tableData.find((x) => x.id == selectedRowId)?.status != 'Borrador'
-          "
-          btnClass="btn-action-info"
-          icon="bi-eye"
-          :text="t('Buttons.Show')"
-          @click="showInterv"
-        />
-      </div>
-
       <Table
         :tableHeads="tableHeads"
         :tableData="tableData"
+        :loading="loadingDataTable"
         v-model:select-row-id="selectedRowId"
-      />
+      >
+        <div class="row row-cols-2 row-cols-sm-auto g-2 mx-0">
+          <BtnTable
+            :activeBtn="true"
+            btnClass="btn-action-add"
+            icon="bi-file-earmark-plus"
+            :text="$t('Buttons.Add')"
+            @click="addInterv"
+          />
+
+          <BtnTable
+            :activeBtn="
+              selectedRowId !== '' &&
+              tableData.find((x) => x.id == selectedRowId)?.status == 'Borrador'
+            "
+            btnClass="btn-action-edit"
+            icon="bi-pencil-square"
+            :text="t('Buttons.Edit')"
+            @click="editInterv"
+          />
+
+          <BtnTable
+            :activeBtn="
+              selectedRowId !== '' &&
+              tableData.find((x) => x.id == selectedRowId)?.status == 'Borrador'
+            "
+            btnClass="btn-action-delete"
+            icon="bi-file-earmark-minus"
+            :text="t('Buttons.Delete')"
+            data-bs-toggle="modal"
+            data-bs-target="#intervDeleteModal"
+          />
+
+          <BtnTable
+            :activeBtn="
+              selectedRowId !== '' &&
+              tableData.find((x) => x.id == selectedRowId)?.status != 'Borrador'
+            "
+            btnClass="btn-action-info"
+            icon="bi-eye"
+            :text="t('Buttons.Show')"
+            @click="showInterv"
+          />
+        </div>
+      </Table>
     </div>
 
     <BtnBack :toHome="false" />
@@ -147,6 +148,7 @@ const tableData = ref<IntervData[]>([]);
 const selectedRowId = ref('');
 const intervDeleteModalRef = ref<InstanceType<typeof ModalBase> | null>(null);
 const statusList = genericOptionsList().intervStatusList;
+const loadingDataTable = ref(true);
 
 const currentFilters = reactive({
   status: 'All',
@@ -155,11 +157,12 @@ const currentFilters = reactive({
 });
 
 onMounted(async () => {
-  await loadDataTable();
   desactivateSpinner();
+  await loadDataTable();
 });
 
 const loadDataTable = async () => {
+  loadingDataTable.value = true;
   tableData.value = [];
   selectedRowId.value = '';
 
@@ -184,6 +187,8 @@ const loadDataTable = async () => {
   } else {
     toast.error(message ?? t('Messages.ErrorLoading'));
   }
+
+  loadingDataTable.value = false;
 };
 
 const addInterv = async () => {
@@ -236,16 +241,10 @@ const activeFiltersCount = computed(() => {
   return count;
 });
 
-const filterClear = () => {
+const filterClear = async () => {
   currentFilters.status = 'All';
   currentFilters.dateFrom = undefined;
   currentFilters.dateTo = undefined;
-  filterInterv();
-};
-
-const filterInterv = async () => {
-  activeSpinner(t('Messages.Filter'));
   await loadDataTable();
-  desactivateSpinner();
 };
 </script>

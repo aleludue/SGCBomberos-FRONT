@@ -11,42 +11,43 @@
     />
 
     <div class="d-flex flex-column gap-2">
-      <div class="row row-cols-2 row-cols-sm-auto g-2">
-        <BtnTable
-          :activeBtn="true"
-          btnClass="btn-action-add"
-          icon="bi-file-earmark-plus"
-          :text="$t('Buttons.Add')"
-          data-bs-toggle="modal"
-          data-bs-target="#typeModal"
-          @click="addType"
-        />
-
-        <BtnTable
-          :activeBtn="activeType !== null"
-          btnClass="btn-action-edit"
-          icon="bi-pencil-square"
-          :text="t('Buttons.Edit')"
-          data-bs-toggle="modal"
-          data-bs-target="#typeModal"
-          @click="editType"
-        />
-
-        <BtnTable
-          :activeBtn="activeType !== null"
-          btnClass="btn-action-delete"
-          icon="bi-file-earmark-minus"
-          :text="t('Buttons.Delete')"
-          data-bs-toggle="modal"
-          data-bs-target="#delTypeModal"
-        />
-      </div>
-
       <Table
         :tableHeads="tableHeads"
         :tableData="tableData"
+        :loading="loadingDataTable"
         v-model:select-row-id="selectedRowId"
-      />
+      >
+        <div class="row row-cols-2 row-cols-sm-auto g-2 mx-0">
+          <BtnTable
+            :activeBtn="true"
+            btnClass="btn-action-add"
+            icon="bi-file-earmark-plus"
+            :text="$t('Buttons.Add')"
+            data-bs-toggle="modal"
+            data-bs-target="#typeModal"
+            @click="addType"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-edit"
+            icon="bi-pencil-square"
+            :text="t('Buttons.Edit')"
+            data-bs-toggle="modal"
+            data-bs-target="#typeModal"
+            @click="editType"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-delete"
+            icon="bi-file-earmark-minus"
+            :text="t('Buttons.Delete')"
+            data-bs-toggle="modal"
+            data-bs-target="#delTypeModal"
+          />
+        </div>
+      </Table>
     </div>
 
     <BtnBack :toHome="false" />
@@ -117,7 +118,7 @@
 
 <script lang="ts" setup>
 import { useI18n } from 'vue-i18n';
-import { onMounted, ref, watch } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useForm } from 'vee-validate';
 import { useToast } from 'vue-toastification';
 
@@ -150,9 +151,9 @@ const toast = useToast();
 const tableHeads = [t('FormField.Name'), t('FormField.Description')];
 const tableData = ref<AssistanceTypeTableData[]>([]);
 const typesData = ref<AssistanceTypeData[]>([]);
+const loadingDataTable = ref(true);
 
 const selectedRowId = ref('');
-const activeType = ref<AssistanceTypeData | null>(null);
 const isNewType = ref(false);
 const delTypeModalRef = ref<InstanceType<typeof ModalBase> | null>(null);
 const typeModalRef = ref<InstanceType<typeof ModalBase> | null>(null);
@@ -166,15 +167,15 @@ const modalRegDetail = ref<AssistanceTypeData>({
 });
 
 onMounted(async () => {
-  await loadDataTable();
   desactivateSpinner();
+  await loadDataTable();
 });
 
 const loadDataTable = async () => {
+  loadingDataTable.value = true;
   clearSelecType();
   tableData.value = [];
   typesData.value = [];
-  activeType.value = null;
 
   const { ok, data, message } = await getAssistTypes();
 
@@ -190,6 +191,8 @@ const loadDataTable = async () => {
   } else {
     toast.error(message ?? t('Messages.ErrorLoading'));
   }
+
+  loadingDataTable.value = false;
 };
 
 const clearSelecType = () => {
@@ -212,34 +215,33 @@ const addType = () => {
 };
 
 const editType = () => {
-  if (activeType.value) {
+  const typeDet = typesData.value.find((tl) => tl.id === selectedRowId.value);
+
+  if (selectedRowId.value && typeDet) {
     isNewType.value = false;
-    modalRegDetail.value.id = activeType.value.id;
-    modalRegDetail.value.name = activeType.value.name;
-    modalRegDetail.value.forTurn = activeType.value.forTurn;
-    modalRegDetail.value.registerTime = activeType.value.registerTime;
-    modalRegDetail.value.description =
-      activeType.value.description === '-' ? '' : activeType.value.description;
+    modalRegDetail.value.id = typeDet.id;
+    modalRegDetail.value.name = typeDet.name;
+    modalRegDetail.value.forTurn = typeDet.forTurn;
+    modalRegDetail.value.registerTime = typeDet.registerTime;
+    modalRegDetail.value.description = typeDet.description === '-' ? '' : typeDet.description;
 
     resetForm();
   }
 };
 
 const delType = async () => {
-  if (activeType.value) {
+  if (selectedRowId.value) {
     activeSpinner(t('Messages.Delete'));
-
-    const { ok, message } = await deletAssistType(activeType.value.id);
+    const { ok, message } = await deletAssistType(selectedRowId.value);
+    desactivateSpinner();
 
     if (ok) {
       toast.success(message);
       delTypeModalRef.value?.close();
-      await loadDataTable();
+      loadDataTable();
     } else {
       toast.error(message || t('Messages.ErrorDelete'));
     }
-
-    desactivateSpinner();
   }
 };
 
@@ -257,18 +259,14 @@ const saveChangeType = handleSubmit(async () => {
     ? await saveAssistType(req)
     : await updateAssistType(modalRegDetail.value.id, req);
 
+  desactivateSpinner();
+
   if (ok) {
     toast.success(message);
     typeModalRef.value?.close();
-    await loadDataTable();
+    loadDataTable();
   } else {
     toast.error(message || t('Messages.ErrorUpdate'));
   }
-
-  desactivateSpinner();
-});
-
-watch(selectedRowId, (newId: string) => {
-  activeType.value = typesData.value.find((tl) => tl.id === newId) || null;
 });
 </script>

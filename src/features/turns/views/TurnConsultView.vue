@@ -11,38 +11,39 @@
     />
 
     <div class="d-flex flex-column gap-2">
-      <div class="row row-cols-2 row-cols-sm-auto g-2">
-        <BtnTable
-          :activeBtn="true"
-          btnClass="btn-action-add"
-          icon="bi-file-earmark-plus"
-          :text="$t('Buttons.Add')"
-          @click="addTurn"
-        />
-
-        <BtnTable
-          :activeBtn="selectedRowId !== ''"
-          btnClass="btn-action-edit"
-          icon="bi-pencil-square"
-          :text="t('Buttons.Edit')"
-          @applyAction="editTurn"
-        />
-
-        <BtnTable
-          :activeBtn="selectedRowId !== ''"
-          btnClass="btn-action-delete"
-          icon="bi-file-earmark-minus"
-          :text="t('Buttons.Delete')"
-          data-bs-toggle="modal"
-          data-bs-target="#turnDeleteModal"
-        />
-      </div>
-
       <Table
         :tableHeads="tableHeads"
         :tableData="tableData"
+        :loading="loadingDataTable"
         v-model:select-row-id="selectedRowId"
-      />
+      >
+        <div class="row row-cols-2 row-cols-sm-auto g-2 mx-0">
+          <BtnTable
+            :activeBtn="true"
+            btnClass="btn-action-add"
+            icon="bi-file-earmark-plus"
+            :text="$t('Buttons.Add')"
+            @click="addTurn"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-edit"
+            icon="bi-pencil-square"
+            :text="t('Buttons.Edit')"
+            @applyAction="editTurn"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-delete"
+            icon="bi-file-earmark-minus"
+            :text="t('Buttons.Delete')"
+            data-bs-toggle="modal"
+            data-bs-target="#turnDeleteModal"
+          />
+        </div>
+      </Table>
     </div>
 
     <BtnBack :toHome="false" />
@@ -85,15 +86,17 @@ const router = useRouter();
 const tableData = ref<TurnsData[]>([]);
 const selectedRowId = ref('');
 const turnDeleteModalRef = ref<InstanceType<typeof ModalBase> | null>(null);
+const loadingDataTable = ref(true);
 
 const tableHeads = [t('FormField.Name'), t('FormField.Order'), t('FormField.BombCount')];
 
-onMounted(async () => {
-  await loadDataTable();
+onMounted(() => {
   desactivateSpinner();
+  loadDataTable();
 });
 
 const loadDataTable = async () => {
+  loadingDataTable.value = true;
   tableData.value = [];
   selectedRowId.value = '';
 
@@ -106,6 +109,8 @@ const loadDataTable = async () => {
   } else {
     toast.error(message ?? t('Messages.ErrorLoading'));
   }
+
+  loadingDataTable.value = false;
 };
 
 const addTurn = async () => {
@@ -123,18 +128,16 @@ const editTurn = async () => {
 const delTurn = async () => {
   if (selectedRowId.value) {
     activeSpinner(t('Messages.Delete'));
-
     const { ok, message } = await deleteTurn(selectedRowId.value);
+    desactivateSpinner();
 
     if (ok) {
       toast.success(message);
       turnDeleteModalRef.value?.close();
-      await loadDataTable();
+      loadDataTable();
     } else {
       toast.error(message || t('Messages.ErrorDelete'));
     }
-
-    desactivateSpinner();
   }
 };
 

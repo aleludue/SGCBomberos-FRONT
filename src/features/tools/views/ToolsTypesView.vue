@@ -11,42 +11,43 @@
     />
 
     <div class="d-flex flex-column gap-2">
-      <div class="row row-cols-2 row-cols-sm-auto g-2">
-        <BtnTable
-          :activeBtn="true"
-          btnClass="btn-action-add"
-          icon="bi-file-earmark-plus"
-          :text="$t('Buttons.Add')"
-          data-bs-toggle="modal"
-          data-bs-target="#toolTypeModal"
-          @click="addToolType"
-        />
-
-        <BtnTable
-          :activeBtn="activeToolType !== null"
-          btnClass="btn-action-edit"
-          icon="bi-pencil-square"
-          :text="t('Buttons.Edit')"
-          data-bs-toggle="modal"
-          data-bs-target="#toolTypeModal"
-          @click="editToolType"
-        />
-
-        <BtnTable
-          :activeBtn="activeToolType !== null"
-          btnClass="btn-action-delete"
-          icon="bi-file-earmark-minus"
-          :text="t('Buttons.Delete')"
-          data-bs-toggle="modal"
-          data-bs-target="#delToolTypeModal"
-        />
-      </div>
-
       <Table
         :tableHeads="tableHeads"
         :tableData="tableData"
+        :loading="loadingDataTable"
         v-model:select-row-id="selectedRowId"
-      />
+      >
+        <div class="row row-cols-2 row-cols-sm-auto g-2 mx-0">
+          <BtnTable
+            :activeBtn="true"
+            btnClass="btn-action-add"
+            icon="bi-file-earmark-plus"
+            :text="$t('Buttons.Add')"
+            data-bs-toggle="modal"
+            data-bs-target="#toolTypeModal"
+            @click="addToolType"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-edit"
+            icon="bi-pencil-square"
+            :text="t('Buttons.Edit')"
+            data-bs-toggle="modal"
+            data-bs-target="#toolTypeModal"
+            @click="editToolType"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-delete"
+            icon="bi-file-earmark-minus"
+            :text="t('Buttons.Delete')"
+            data-bs-toggle="modal"
+            data-bs-target="#delToolTypeModal"
+          />
+        </div>
+      </Table>
     </div>
 
     <BtnBack :toHome="false" />
@@ -99,7 +100,7 @@
 
 <script lang="ts" setup>
 import { useI18n } from 'vue-i18n';
-import { onMounted, ref, watch } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useToast } from 'vue-toastification';
 import { useForm } from 'vee-validate';
 
@@ -126,11 +127,11 @@ const { handleSubmit, resetForm } = useForm();
 
 const tableHeads = [t('FormField.Name'), t('FormField.Detail'), t('ToolsViews.ToolCount')];
 const tableData = ref<ToolTypeData[]>([]);
-const activeToolType = ref<ToolTypeData | null>(null);
 const isNewToolType = ref(false);
 const selectedRowId = ref('');
 const delToolTypeModalRef = ref<InstanceType<typeof ModalBase> | null>(null);
 const toolTypeModalRef = ref<InstanceType<typeof ModalBase> | null>(null);
+const loadingDataTable = ref(true);
 
 const modalRegDetail = ref<ToolTypeData>({
   id: '',
@@ -139,14 +140,15 @@ const modalRegDetail = ref<ToolTypeData>({
   cantTools: 0,
 });
 
-onMounted(async () => {
-  await loadDataTable();
+onMounted(() => {
   desactivateSpinner();
+  loadDataTable();
 });
 
 const loadDataTable = async () => {
+  loadingDataTable.value = true;
   tableData.value = [];
-  activeToolType.value = null;
+  selectedRowId.value = '';
 
   const toolTypes = await getToolTypes();
 
@@ -162,6 +164,8 @@ const loadDataTable = async () => {
   } else {
     toast.error(toolTypes.message ?? t('Messages.ErrorLoading'));
   }
+
+  loadingDataTable.value = false;
 };
 
 const clearSelectedToolType = () => {
@@ -183,13 +187,13 @@ const addToolType = () => {
 };
 
 const editToolType = () => {
-  if (activeToolType.value) {
-    isNewToolType.value = false;
-    modalRegDetail.value.id = activeToolType.value.id;
-    modalRegDetail.value.name = activeToolType.value.name;
-    modalRegDetail.value.detail =
-      activeToolType.value.detail === '-' ? '' : activeToolType.value.detail;
+  const typeDet = tableData.value.find((tl) => tl.id === selectedRowId.value);
 
+  if (typeDet) {
+    isNewToolType.value = false;
+    modalRegDetail.value.id = typeDet.id;
+    modalRegDetail.value.name = typeDet.name;
+    modalRegDetail.value.detail = typeDet.detail === '-' ? '' : typeDet.detail;
     resetForm();
   }
 };
@@ -205,36 +209,30 @@ const saveChangeToolType = handleSubmit(async () => {
         modalRegDetail.value.detail || '',
       );
 
+  desactivateSpinner();
+
   if (ok) {
     toast.success(message);
     toolTypeModalRef.value?.close();
-    await loadDataTable();
+    loadDataTable();
   } else {
     toast.error(message || t('Messages.ErrorUpdate'));
   }
-
-  desactivateSpinner();
 });
 
 const delToolType = async () => {
-  if (activeToolType.value) {
+  if (selectedRowId.value) {
     activeSpinner(t('Messages.Delete'));
-
-    const result = await deleteToolType(activeToolType.value.id);
-
-    if (result.ok) {
-      toast.success(result.message);
-      delToolTypeModalRef.value?.close();
-      await loadDataTable();
-    } else {
-      toast.error(result.message || t('Messages.ErrorDelete'));
-    }
-
+    const { ok, message } = await deleteToolType(selectedRowId.value);
     desactivateSpinner();
+
+    if (ok) {
+      toast.success(message);
+      delToolTypeModalRef.value?.close();
+      loadDataTable();
+    } else {
+      toast.error(message || t('Messages.ErrorDelete'));
+    }
   }
 };
-
-watch(selectedRowId, (newId: string) => {
-  activeToolType.value = tableData.value.find((tl) => tl.id === newId) || null;
-});
 </script>
