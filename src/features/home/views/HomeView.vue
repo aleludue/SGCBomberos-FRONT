@@ -259,7 +259,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useToast } from 'vue-toastification';
 
 import SectionTitle from '@/shared/components/SectionTitle.vue';
 import { useAuthStore } from '@/shared/stores/auth.store';
@@ -275,7 +274,6 @@ import { isoToLocalDate } from '@/shared/utils/genericFuntions';
 const { t } = useI18n();
 const authStore = useAuthStore();
 const { desactivateSpinner } = useSiteConfigStore();
-const toast = useToast();
 const router = useRouter();
 const menuStore = useMenuStore();
 
@@ -335,8 +333,6 @@ const loadInstDetail = async () => {
         instDetail.showCard = true;
       }
       userDetail.profileIncomplete = respInst.data.user.profileIncomplete;
-    } else {
-      toast.error(t('Messages.ErrorLoading'));
     }
   } finally {
     instDetail.isLoadingInst = false;
@@ -355,8 +351,6 @@ const loadTurnDetail = async () => {
       turnDetail.nextShift.changeDate = isoToLocalDate(respTurn.data.startDate);
 
       turnDetail.showCard = true;
-    } else {
-      toast.error(t('Messages.ErrorLoading'));
     }
   } finally {
     turnDetail.isLoadingTurn = false;

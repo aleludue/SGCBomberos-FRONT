@@ -25,17 +25,17 @@ export interface ProfileDetail {
 }
 
 export interface SaveProfileDetail {
-  fullName?: string;
-  gender?: number;
-  docType?: string;
-  docNum?: number;
-  dateBirth?: Date;
+  fullName: string;
+  gender: number;
+  docType: string;
+  docNum: number;
+  dateBirth: Date;
   homePhone?: string;
-  cellPhone?: string;
-  direction?: string;
+  cellPhone: string;
+  direction: string;
   dirNum?: number;
   dirFloor?: number;
   dirDpto?: string;
-  locality?: string;
+  locality: string;
   institutionProposed?: string;
 }

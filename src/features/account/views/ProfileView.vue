@@ -125,7 +125,7 @@
           <FieldNumber
             :label-text="$t('FormField.StreetNum')"
             v-model:num-val="profileDetails.dirNumber"
-            field-name="dirNum"
+            field-name="dirNumber"
           />
 
           <FieldNumber
@@ -177,8 +177,9 @@ import FieldPhone from '@/shared/components/Inputs/FieldPhone.vue';
 import FieldDate from '@/shared/components/Inputs/FieldDate.vue';
 import BtnConfirm from '@/shared/components/Button/BtnConfirm.vue';
 
-import { getProfileDetail, saveProfileDetail } from '@/features/account/services/profile.action';
+import { getProfileDetail, updateProfileDetail } from '@/features/account/services/profile.action';
 import { getInstitutions } from '@/features/institution/services/institution.action';
+import type { SaveProfileDetail } from '@/features/account/interfaces/profile.interface';
 
 const toast = useToast();
 const { t } = useI18n();
@@ -248,7 +249,23 @@ onMounted(async () => {
 const saveChanges = handleSubmit(async (values) => {
   activeSpinner(t('Messages.Update'));
 
-  const serviceConfig = await saveProfileDetail(values);
+  const req: SaveProfileDetail = {
+    fullName: values.fullName,
+    gender: values.gender,
+    docType: values.docType,
+    docNum: values.docNum,
+    dateBirth: values.dateBirth,
+    homePhone: values.homePhone || undefined,
+    cellPhone: values.cellPhone,
+    direction: values.direction,
+    dirNum: values.dirNumber || undefined,
+    dirFloor: values.dirFloor || undefined,
+    dirDpto: values.dirDpto,
+    locality: values.locality,
+    institutionProposed: values.institutionProposed,
+  };
+
+  const serviceConfig = await updateProfileDetail(req);
 
   if (serviceConfig.ok) {
     toast.success(serviceConfig.message);

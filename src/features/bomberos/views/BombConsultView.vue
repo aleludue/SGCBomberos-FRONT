@@ -14,7 +14,7 @@
       <Filter
         :active-filters-count="activeFiltersCount"
         @clear-filter="filterClear"
-        @apply-filter="filterBombs"
+        @apply-filter="loadDataTable"
       >
         <div class="row g-3">
           <FieldText
@@ -39,37 +39,38 @@
         </div>
       </Filter>
 
-      <div class="row row-cols-2 row-cols-sm-auto g-2">
-        <BtnTable
-          :activeBtn="true"
-          btnClass="btn-action-add"
-          icon="bi-file-earmark-plus"
-          :text="$t('Buttons.Add')"
-          @click="addBomb"
-        />
-
-        <BtnTable
-          :activeBtn="selectedRowId !== ''"
-          btnClass="btn-action-manage"
-          icon="bi-pen"
-          :text="$t('Buttons.Manage')"
-          @applyAction="editBomb"
-        />
-
-        <BtnTable
-          :activeBtn="selectedRowId !== ''"
-          btnClass="btn-action-edit"
-          icon="bi-arrow-down-up"
-          :text="$t('Buttons.ChangeStatus')"
-          @applyAction="changeStatusBomb"
-        />
-      </div>
-
       <Table
         :tableHeads="tableHeads"
         :tableData="tableData"
+        :loading="loadingDataTable"
         v-model:select-row-id="selectedRowId"
-      />
+      >
+        <div class="row row-cols-2 row-cols-sm-auto g-2 mx-0">
+          <BtnTable
+            :activeBtn="true"
+            btnClass="btn-action-add"
+            icon="bi-file-earmark-plus"
+            :text="$t('Buttons.Add')"
+            @click="addBomb"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-manage"
+            icon="bi-pen"
+            :text="$t('Buttons.Manage')"
+            @applyAction="editBomb"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-edit"
+            icon="bi-arrow-down-up"
+            :text="$t('Buttons.ChangeStatus')"
+            @applyAction="changeStatusBomb"
+          />
+        </div>
+      </Table>
     </div>
 
     <BtnBack :toHome="false" />
@@ -98,7 +99,6 @@ import type {
   BombTableItem,
   InstBombDetail,
 } from '@/features/bomberos/interfaces/bomberos.interfaces';
-import { getRoles } from '@/features/roles/services/roles.action';
 
 const { activeSpinner, desactivateSpinner } = useSiteConfigStore();
 const toast = useToast();
@@ -106,8 +106,8 @@ const { t } = useI18n();
 const router = useRouter();
 
 const tableData = ref<BombTableItem[]>([]);
-const rolesMap = reactive<Record<string, string>>({});
 const selectedRowId = ref('');
+const loadingDataTable = ref(true);
 
 const currentFilters = reactive({
   fullName: '',
@@ -126,9 +126,8 @@ const tableHeads = [
 ];
 
 onMounted(async () => {
-  await getRolesBomb();
-  await loadDataTable();
   desactivateSpinner();
+  await loadDataTable();
 });
 
 const activeFiltersCount = computed(() => {
@@ -140,6 +139,8 @@ const activeFiltersCount = computed(() => {
 });
 
 const loadDataTable = async () => {
+  loadingDataTable.value = true;
+
   tableData.value = [];
   selectedRowId.value = '';
 
@@ -159,12 +160,14 @@ const loadDataTable = async () => {
         email: bombero.email,
         internalNumber: bombero.internalNum,
         isActive: bombero.isActive ? t('SelectOptions.Active') : t('SelectOptions.Inactive'),
-        role: rolesMap[bombero.role as string] || t('SelectOptions.NoRole'),
+        role: bombero.role || t('SelectOptions.NoRole'),
       }));
     }
   } else {
     toast.error(instBomb.message ?? t('Messages.ErrorLoading'));
   }
+
+  loadingDataTable.value = false;
 };
 
 const editBomb = async () => {
@@ -185,27 +188,12 @@ const changeStatusBomb = async () => {
 
   const res = await changeStatus(selectedRowId.value.toString());
 
+  desactivateSpinner();
   if (res.ok) {
     toast.success(res.message);
     await loadDataTable();
   } else {
     toast.error(res.message || t('Messages.ErrorUpdate'));
-  }
-
-  desactivateSpinner();
-};
-
-const getRolesBomb = async () => {
-  if (Object.keys(rolesMap).length > 0) return;
-
-  const res = await getRoles();
-
-  if (res.ok && res.data) {
-    res.data.forEach((role: { id: string; name: string }) => {
-      rolesMap[role.id] = role.name;
-    });
-  } else {
-    toast.error(res.message || t('Messages.ErrorLoading'));
   }
 };
 
@@ -213,16 +201,10 @@ const addBomb = async () => {
   await router.push(`/bomberos/new`);
 };
 
-const filterClear = () => {
+const filterClear = async () => {
   currentFilters.fullName = '';
   currentFilters.internalNumber = null;
   currentFilters.status = 1;
-  filterBombs();
-};
-
-const filterBombs = async () => {
-  activeSpinner(t('Messages.Filter'));
   await loadDataTable();
-  desactivateSpinner();
 };
 </script>

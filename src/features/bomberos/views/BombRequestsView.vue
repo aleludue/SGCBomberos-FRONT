@@ -11,25 +11,30 @@
     />
 
     <div class="d-flex flex-column gap-2">
-      <div class="row row-cols-2 row-cols-sm-auto g-2">
-        <BtnTable
-          :activeBtn="activeId !== ''"
-          btnClass="btn-action-approve"
-          icon="bi-check-circle"
-          :text="$t('Buttons.Approve')"
-          @applyAction="manageUser(true)"
-        />
+      <Table
+        :tableHeads="tableHeads"
+        :tableData="tableData"
+        :loading="loadingDataTable"
+        v-model:select-row-id="selectedRowId"
+      >
+        <div class="row row-cols-2 row-cols-sm-auto g-2 mx-0">
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-approve"
+            icon="bi-check-circle"
+            :text="$t('Buttons.Approve')"
+            @applyAction="manageUser(true)"
+          />
 
-        <BtnTable
-          :activeBtn="activeId !== ''"
-          btnClass="btn-action-reject"
-          icon="bi-x-circle"
-          :text="$t('Buttons.Reject')"
-          @applyAction="manageUser(false)"
-        />
-      </div>
-
-      <Table :tableHeads="tableHeads" :tableData="tableData" v-model:select-row-id="activeId" />
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-reject"
+            icon="bi-x-circle"
+            :text="$t('Buttons.Reject')"
+            @applyAction="manageUser(false)"
+          />
+        </div>
+      </Table>
     </div>
 
     <BtnBack :toHome="false" />
@@ -56,16 +61,19 @@ const { activeSpinner, desactivateSpinner } = useSiteConfigStore();
 
 const tableHeads = [t('FormField.FullName'), t('FormField.Email')];
 const tableData = ref<PendingBombDetail[]>([]);
-const activeId = ref('');
+const selectedRowId = ref('');
+const loadingDataTable = ref(true);
 
 onMounted(async () => {
-  await loadDataTable();
   desactivateSpinner();
+  await loadDataTable();
 });
 
 const loadDataTable = async () => {
+  loadingDataTable.value = true;
+
   tableData.value = [];
-  activeId.value = '';
+  selectedRowId.value = '';
 
   const { ok, data, message } = await getPendingBomb();
 
@@ -81,26 +89,27 @@ const loadDataTable = async () => {
       email: bombero.email,
     }));
   }
+
+  loadingDataTable.value = false;
 };
 
 const manageUser = async (isApprove: boolean) => {
-  if (!activeId.value) {
+  if (!selectedRowId.value) {
     toast.error(t('Validations.NoSelected'));
     return;
   }
 
   activeSpinner(t('Messages.Update'));
 
-  const { ok, message } = await processRequest(activeId.value, isApprove);
-
-  if (!ok) {
-    toast.error(message || t('Messages.ErrorUpdate'));
-    return;
-  }
-
-  toast.success(message);
-  await loadDataTable();
+  const { ok, message } = await processRequest(selectedRowId.value, isApprove);
 
   desactivateSpinner();
+
+  if (ok) {
+    toast.success(message);
+    await loadDataTable();
+  } else {
+    toast.error(message || t('Messages.ErrorUpdate'));
+  }
 };
 </script>

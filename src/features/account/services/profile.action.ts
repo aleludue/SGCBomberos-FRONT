@@ -16,7 +16,7 @@ export const getProfileDetail = async (): Promise<GenericActionResponse<ProfileD
   };
 };
 
-export const saveProfileDetail = async (
+export const updateProfileDetail = async (
   profileData: SaveProfileDetail,
 ): Promise<GenericActionResponse<null>> => {
   const { data } = await bffService.put('/account/profile', profileData);

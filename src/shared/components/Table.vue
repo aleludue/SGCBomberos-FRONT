@@ -1,8 +1,16 @@
 <template>
-  <div class="d-flex justify-content-between align-items-center mb-1">
-    <div></div>
+  <div
+    class="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-2 mb-2"
+  >
+    <div class="flex-grow-1">
+      <slot></slot>
+    </div>
 
-    <div class="btn-group btn-group-sm" role="group" aria-label="Modo de vista">
+    <div
+      class="btn-group btn-group-sm align-self-end align-self-sm-center flex-shrink-0"
+      role="group"
+      aria-label="Modo de vista"
+    >
       <button
         type="button"
         class="btn shadow-none"
@@ -33,7 +41,23 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-if="!tableData.length" class="mobile-card-empty">
+        <template v-if="loading">
+          <tr v-for="n in rowsQuantity" :key="'skeleton-' + n" class="mobile-card placeholder-glow">
+            <td v-if="canSelect" class="text-center cell-selection">
+              <span class="placeholder col-6 rounded"></span>
+            </td>
+            <td
+              v-for="(head, idx) in tableHeads"
+              :key="'skeleton-cell-' + idx"
+              class="mobile-cell"
+              :data-label="head"
+            >
+              <span class="placeholder col-8 rounded"></span>
+            </td>
+          </tr>
+        </template>
+
+        <tr v-else-if="!tableData.length" class="mobile-card-empty">
           <td :colspan="tableHeads.length + 1" class="text-center py-4 empty-cell">
             <div class="d-flex flex-column align-items-center justify-content-center gap-2">
               <i class="bi bi-search text-muted mb-1 fs-3"></i>
@@ -144,12 +168,14 @@ const props = withDefaults(
     tableData?: Array<TableRowData & Record<string, unknown>>;
     canSelect?: boolean;
     viewMode?: 'table' | 'card';
+    loading?: boolean;
   }>(),
   {
     tableHeads: () => [],
     tableData: () => [],
     canSelect: true,
     viewMode: 'card',
+    loading: false,
   },
 );
 
