@@ -1,6 +1,8 @@
 <template>
   <div class="tab-pane fade" id="bomb-rank-tab" role="tabpanel" tabindex="0">
-    <div class="d-flex flex-column">
+    <FormLoading :active="loadingPageData" :sections="2" />
+
+    <div v-if="!loadingPageData" class="d-flex flex-column">
       <form @submit.prevent="addRankHistory">
         <FormTitle :titleText="t('Buttons.Add')" />
 
@@ -68,6 +70,7 @@ import FormTitle from '@/shared/components/FormTitle.vue';
 import NoRecordAlert from '@/shared/components/NoRecordAlert.vue';
 import BtnConfirm from '@/shared/components/Button/BtnConfirm.vue';
 import CardDetail from '@/shared/components/CardDetail.vue';
+import FormLoading from '@/shared/components/FormLoading.vue';
 
 import {
   deleteRankHistory,
@@ -89,6 +92,7 @@ const { handleSubmit, resetForm } = useForm();
 const rankList = ref<{ id: string; name: string }[]>([]);
 const rankListDisp = ref<{ id: string; name: string }[]>([]);
 const listRankHistory = ref<RankHistoryDetail[]>([]);
+const loadingPageData = ref(true);
 
 const rankRegDet = ref({
   regId: '' as string | undefined,
@@ -100,20 +104,21 @@ const rankRegDet = ref({
 const cardRankDetail = [t('FormField.RankStartDate'), t('FormField.RankEndDate')];
 
 onMounted(async () => {
+  desactivateSpinner();
+
   const { ok, data } = await getRanks();
 
   if (ok && data) {
     rankList.value = data;
+    getRankDetail();
   } else {
     toast.error(t('Messages.ErrorLoading'));
-    return;
   }
-
-  await getRankDetail();
-  desactivateSpinner();
 });
 
 const getRankDetail = async () => {
+  loadingPageData.value = true;
+
   const { ok, data, message } = await getRankHistory(route.params.id as string);
 
   if (ok && data) {
@@ -122,6 +127,8 @@ const getRankDetail = async () => {
     rankListDisp.value = rankList.value.filter(
       (rank) => !listRankHistory.value.some((hist) => hist.rankId === rank.id),
     );
+
+    loadingPageData.value = false;
   } else {
     toast.error(message || t('Messages.ErrorLoading'));
   }
@@ -142,7 +149,7 @@ const addRankHistory = handleSubmit(async (values) => {
   if (ok) {
     toast.success(message);
     clearReg();
-    await getRankDetail();
+    getRankDetail();
   } else {
     toast.error(message || t('Messages.ErrorUpdate'));
   }
@@ -157,10 +164,11 @@ const removeReg = async (id?: string) => {
 
   if (ok) {
     toast.success(message);
-    await getRankDetail();
+    getRankDetail();
   } else {
     toast.error(message || t('Messages.ErrorUpdate'));
   }
+
   desactivateSpinner();
 };
 
@@ -169,7 +177,6 @@ const clearReg = () => {
   rankRegDet.value.rankId = '';
   rankRegDet.value.dateStart = undefined;
   rankRegDet.value.dateDown = undefined;
-
   resetForm();
 };
 </script>

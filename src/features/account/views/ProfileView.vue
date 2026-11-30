@@ -283,15 +283,15 @@ watch(
     if (newVal === oldVal) return;
 
     localidadList.value = [];
+    profileDetails.locality = '';
 
     if (!newVal) return;
 
-    const { ok, data } = await getLocalitiesList(profileDetails.province);
+    const { ok, data } = await getLocalitiesList(newVal);
 
     if (ok && data) {
       localidadList.value = data;
     }
   },
-  { immediate: true },
 );
 </script>

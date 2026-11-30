@@ -11,7 +11,9 @@
     />
 
     <div class="d-flex flex-column">
-      <form @submit.prevent="saveAssistData">
+      <FormLoading :active="loadingPageData" :sections="1" />
+
+      <form v-if="!loadingPageData" @submit.prevent="saveAssistData">
         <FormTitle :titleText="$t('FormSections.BaseData')" />
         <div class="row mb-3">
           <FieldSelector
@@ -133,6 +135,7 @@ import FieldDate from '@/shared/components/Inputs/FieldDate.vue';
 import FormTitle from '@/shared/components/FormTitle.vue';
 import BtnConfirm from '@/shared/components/Button/BtnConfirm.vue';
 import FieldText from '@/shared/components/Inputs/FieldText.vue';
+import FormLoading from '@/shared/components/FormLoading.vue';
 
 import { saveAssistance } from '@/features/assistances/services/assistances.action';
 import type { AssistanceSave } from '@/features/assistances/interfaces/assistances.interfaces';
@@ -148,6 +151,7 @@ const router = useRouter();
 const typeList = ref<{ id: string; name: string }[]>([]);
 const typeReqTurnList = ref<string[]>([]);
 const typeReqTimeList = ref<string[]>([]);
+const loadingPageData = ref(true);
 
 const bombList = ref<{ id: string; name: string }[]>([]);
 const bombTurnList = ref<{ id: string; name: string }[]>([]);
@@ -166,6 +170,8 @@ const assistDetails = ref({
 });
 
 onMounted(async () => {
+  desactivateSpinner();
+
   const [resAssitType, resBombList, respBombTurn] = await Promise.all([
     getAssistTypes(),
     getBombInService(),
@@ -204,11 +210,11 @@ onMounted(async () => {
       id: bomb.id,
       name: bomb.internalNum + ' - ' + bomb.fullName,
     }));
+
+    loadingPageData.value = false;
   } else {
     toast.error(t('Messages.ErrorLoading'));
   }
-
-  desactivateSpinner();
 });
 
 const saveAssistData = handleSubmit(async (values) => {

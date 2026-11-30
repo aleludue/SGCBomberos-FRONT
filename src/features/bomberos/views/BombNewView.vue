@@ -11,7 +11,9 @@
     />
 
     <div class="d-flex flex-column">
-      <form @submit.prevent="saveBombData">
+      <FormLoading :active="loadingPageData" />
+
+      <form v-if="!loadingPageData" @submit.prevent="saveBombData">
         <FormTitle :titleText="$t('FormSections.BaseData')" />
         <div class="row mb-3">
           <FieldText
@@ -119,6 +121,7 @@ import FieldText from '@/shared/components/Inputs/FieldText.vue';
 import FieldDate from '@/shared/components/Inputs/FieldDate.vue';
 import FieldSwitch from '@/shared/components/Inputs/FieldSwitch.vue';
 import FieldNumber from '@/shared/components/Inputs/FieldNumber.vue';
+import FormLoading from '@/shared/components/FormLoading.vue';
 
 import { getRanks } from '@/features/institution/services/institution.action';
 import { saveNewBomb } from '@/features/bomberos/services/bomberos.action';
@@ -133,6 +136,7 @@ const router = useRouter();
 
 const roleList = ref<{ id: string; name: string }[]>([]);
 const rankList = ref<{ id: string; name: string }[]>([]);
+const loadingPageData = ref(true);
 
 const bombDetails = ref({
   fullName: undefined as string | undefined,
@@ -147,6 +151,8 @@ const bombDetails = ref({
 });
 
 onMounted(async () => {
+  desactivateSpinner();
+
   const [resRol, resRanks] = await Promise.all([getRoles(), getRanks()]);
 
   if (resRol.ok && resRol.data && resRanks.ok && resRanks.data) {
@@ -155,12 +161,10 @@ onMounted(async () => {
       name: rol.name,
     }));
     rankList.value = resRanks.data;
+    loadingPageData.value = false;
   } else {
     toast.error(t('Messages.ErrorLoading'));
-    return;
   }
-
-  desactivateSpinner();
 });
 
 const saveBombData = handleSubmit(async (values) => {

@@ -11,7 +11,9 @@
     />
 
     <div class="d-flex flex-column">
-      <form @submit.prevent="saveChanges">
+      <FormLoading :active="loadingPageData" />
+
+      <form v-if="!loadingPageData" @submit.prevent="saveChanges">
         <FormTitle :titleText="$t('FormSections.BaseData')" />
         <div class="row mb-3">
           <FieldText
@@ -166,6 +168,7 @@ import FieldDate from '@/shared/components/Inputs/FieldDate.vue';
 import BtnConfirm from '@/shared/components/Button/BtnConfirm.vue';
 import FieldEmail from '@/shared/components/Inputs/FieldEmail.vue';
 import FormAlert from '@/shared/components/FormAlert.vue';
+import FormLoading from '@/shared/components/FormLoading.vue';
 import { useSiteConfigStore } from '@/shared/stores/config.store';
 import { getLocalitiesList, getProvincesList } from '@/shared/services/generic.action';
 
@@ -203,8 +206,11 @@ const institutionDetails = reactive({
 const provinceList = ref<{ id: string; name: string }[]>([]);
 const localidadList = ref<{ id: string; name: string }[]>([]);
 const rankSistList = ref<{ id: string; name: string }[]>([]);
+const loadingPageData = ref(true);
 
 onMounted(async () => {
+  desactivateSpinner();
+
   const [provDetail, rankSistDet, instDetail] = await Promise.all([
     getProvincesList(),
     getRankSystems(),
@@ -218,14 +224,13 @@ onMounted(async () => {
     if (instDetail.ok && instDetail.data) {
       Object.assign(institutionDetails, instDetail.data);
       resetForm({ values: { ...instDetail.data } });
+      loadingPageData.value = false;
     } else {
       toast.error(t('Messages.ErrorLoading'));
     }
   } else {
     toast.error(t('Messages.ErrorLoading'));
   }
-
-  desactivateSpinner();
 });
 
 const saveChanges = handleSubmit(async (values) => {
@@ -270,7 +275,7 @@ watch(
 
     if (!newVal) return;
 
-    const { ok, data } = await getLocalitiesList(institutionDetails.province);
+    const { ok, data } = await getLocalitiesList(newVal);
 
     if (ok && data) {
       localidadList.value = data;

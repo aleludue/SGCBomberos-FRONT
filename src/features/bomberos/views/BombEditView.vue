@@ -20,6 +20,5 @@
 <script setup lang="ts">
 import BtnBack from '@/shared/components/Button/BtnBack.vue';
 import SectionTitle from '@/shared/components/SectionTitle.vue';
-
 import BombTabs from '@/features/bomberos/components/BombTabs.vue';
 </script>

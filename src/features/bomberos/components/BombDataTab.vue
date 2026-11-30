@@ -1,7 +1,9 @@
 <template>
   <div class="tab-pane fade show active" id="bomb-data-tab" role="tabpanel" tabindex="0">
     <div class="d-flex flex-column">
-      <form @submit.prevent="updateBombData">
+      <FormLoading :active="loadingPageData" />
+
+      <form v-if="!loadingPageData" @submit.prevent="updateBombData">
         <FormTitle :titleText="$t('FormSections.PersonalData')" />
         <div class="row mb-3">
           <FieldReadOnly :label-text="$t('FormField.FullName')" :valueText="bombDetails.fullName" />
@@ -108,6 +110,7 @@ import FieldTimeAction from '@/shared/components/Inputs/FieldTimeAction.vue';
 import { useSiteConfigStore } from '@/shared/stores/config.store';
 import { isoToLocalDate } from '@/shared/utils/genericFuntions';
 import { genericOptionsList } from '@/shared/composables/genericOptionList';
+import FormLoading from '@/shared/components/FormLoading.vue';
 
 import {
   getBombDetail,
@@ -127,6 +130,7 @@ const { handleSubmit, resetForm } = useForm();
 const roleList = ref<{ id: string; name: string }[]>([]);
 const genderOptions = genericOptionsList().genderList;
 const validIntNum = ref(true);
+const loadingPageData = ref(true);
 
 const bombDetails = ref({
   fullName: undefined as string | undefined,
@@ -147,6 +151,8 @@ const bombDetails = ref({
 });
 
 onMounted(async () => {
+  desactivateSpinner();
+
   const [resRol, respBombDet] = await Promise.all([
     getRoles(),
     getBombDetail(route.params.id as string),
@@ -205,10 +211,10 @@ onMounted(async () => {
     }
 
     resetForm();
+    loadingPageData.value = false;
   } else {
     toast.error(respBombDet.message || t('Messages.ErrorLoading'));
   }
-  desactivateSpinner();
 });
 
 const updateBombData = handleSubmit(async () => {

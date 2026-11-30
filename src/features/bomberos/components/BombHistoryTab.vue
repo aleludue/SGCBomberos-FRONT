@@ -15,42 +15,43 @@
         </div>
       </div>
 
-      <div class="row row-cols-2 row-cols-sm-auto g-2">
-        <BtnTable
-          :activeBtn="true"
-          btnClass="btn-action-add"
-          icon="bi-file-earmark-plus"
-          :text="$t('Buttons.Add')"
-          data-bs-toggle="modal"
-          data-bs-target="#historyModal"
-          @click="addHistory"
-        />
-
-        <BtnTable
-          :activeBtn="activeHistoryDet !== null"
-          btnClass="btn-action-edit"
-          icon="bi-pencil-square"
-          :text="$t('Buttons.Edit')"
-          data-bs-toggle="modal"
-          data-bs-target="#historyModal"
-          @click="editHistory"
-        />
-
-        <BtnTable
-          :activeBtn="activeHistoryDet !== null"
-          btnClass="btn-action-delete"
-          icon="bi-file-earmark-minus"
-          :text="$t('Buttons.Delete')"
-          data-bs-toggle="modal"
-          data-bs-target="#deleteHistoryModal"
-        />
-      </div>
-
       <Table
         :tableHeads="tableHeads"
         :tableData="histoyData"
+        :loading="loadingDataTable"
         v-model:select-row-id="selectedRowId"
-      />
+      >
+        <div class="row row-cols-2 row-cols-sm-auto g-2 mx-0">
+          <BtnTable
+            :activeBtn="true"
+            btnClass="btn-action-add"
+            icon="bi-file-earmark-plus"
+            :text="$t('Buttons.Add')"
+            data-bs-toggle="modal"
+            data-bs-target="#historyModal"
+            @click="addHistory"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-edit"
+            icon="bi-pencil-square"
+            :text="$t('Buttons.Edit')"
+            data-bs-toggle="modal"
+            data-bs-target="#historyModal"
+            @click="editHistory"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-delete"
+            icon="bi-file-earmark-minus"
+            :text="$t('Buttons.Delete')"
+            data-bs-toggle="modal"
+            data-bs-target="#deleteHistoryModal"
+          />
+        </div>
+      </Table>
     </div>
   </div>
 
@@ -115,7 +116,7 @@
 import { useForm } from 'vee-validate';
 import { useToast } from 'vue-toastification';
 import { useRoute } from 'vue-router';
-import { onMounted, ref, watch } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { localDateToIso } from '@/shared/utils/genericFuntions';
@@ -150,11 +151,11 @@ const tableHeads = [
   t('BomberosViews.ServiceHistoryMotive'),
 ];
 
+const loadingDataTable = ref(true);
 const isNewHistory = ref(false);
 const selectedRowId = ref('');
 const bombInService = ref(false);
 const histoyData = ref<BombHistoryDetail[]>([]);
-const activeHistoryDet = ref<BombHistoryDetail | null>(null);
 const modalRegDetail = ref<BombHistoryDetail>({
   id: '',
   dateStart: '',
@@ -165,14 +166,14 @@ const modalRegDetail = ref<BombHistoryDetail>({
 const deleteHistoryModalRef = ref<InstanceType<typeof ModalBase> | null>(null);
 const historyModalRef = ref<InstanceType<typeof ModalBase> | null>(null);
 
-onMounted(async () => {
-  await getHistoryDetail();
+onMounted(() => {
   desactivateSpinner();
+  getHistoryDetail();
 });
 
 const getHistoryDetail = async () => {
+  loadingDataTable.value = true;
   histoyData.value = [];
-  activeHistoryDet.value = null;
   bombInService.value = false;
 
   const { ok, data, message } = await getServiceHistory(route.params.id as string);
@@ -189,6 +190,8 @@ const getHistoryDetail = async () => {
   } else {
     toast.error(message || t('Messages.ErrorLoading'));
   }
+
+  loadingDataTable.value = false;
 };
 
 const clearSelHistory = () => {
@@ -207,31 +210,26 @@ const addHistory = () => {
 };
 
 const editHistory = () => {
-  if (activeHistoryDet.value) {
-    isNewHistory.value = false;
+  const bombHis = histoyData.value.find((entry) => entry.id === selectedRowId.value);
 
-    modalRegDetail.value.id = activeHistoryDet.value.id;
-    modalRegDetail.value.downReason = activeHistoryDet.value.downReason || '';
-    modalRegDetail.value.dateStart = localDateToIso(activeHistoryDet.value.dateStart || '');
-    modalRegDetail.value.dateDown = activeHistoryDet.value.dateDown
-      ? localDateToIso(activeHistoryDet.value.dateDown)
-      : undefined;
+  if (bombHis) {
+    isNewHistory.value = false;
+    modalRegDetail.value.id = bombHis.id;
+    modalRegDetail.value.downReason = bombHis.downReason || '';
+    modalRegDetail.value.dateStart = localDateToIso(bombHis.dateStart || '');
+    modalRegDetail.value.dateDown = bombHis.dateDown ? localDateToIso(bombHis.dateDown) : undefined;
   }
 };
 
 const deleteHistory = async () => {
-  if (activeHistoryDet.value) {
+  if (selectedRowId.value) {
     activeSpinner(t('Messages.Delete'));
-
-    const result = await deleteServiceHistory(
-      activeHistoryDet.value?.id,
-      route.params.id as string,
-    );
+    const result = await deleteServiceHistory(selectedRowId.value, route.params.id as string);
 
     if (result.ok) {
       toast.success(result.message);
       deleteHistoryModalRef.value?.close();
-      await getHistoryDetail();
+      getHistoryDetail();
     } else {
       toast.error(result.message || t('Messages.ErrorDelete'));
     }
@@ -257,15 +255,11 @@ const saveChangeHistory = handleSubmit(async () => {
   if (ok) {
     toast.success(message);
     historyModalRef.value?.close();
-    await getHistoryDetail();
+    getHistoryDetail();
   } else {
     toast.error(message || t('Messages.ErrorUpdate'));
   }
 
   desactivateSpinner();
-});
-
-watch(selectedRowId, (newId: string) => {
-  activeHistoryDet.value = histoyData.value.find((entry) => entry.id === newId) || null;
 });
 </script>
