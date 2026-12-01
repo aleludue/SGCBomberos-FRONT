@@ -8,7 +8,10 @@
     />
 
     <div class="settings-card-container">
+      <AccordionLoading :active="loadingPageData" :sections="4" />
+
       <div
+        v-if="!loadingPageData"
         class="accordion accordion-flush rounded border border-secondary-subtle overflow-hidden"
         id="accordionSettings"
       >
@@ -248,7 +251,10 @@ import BtnBack from '@/shared/components/Button/BtnBack.vue';
 import SectionTitle from '@/shared/components/SectionTitle.vue';
 import FieldText from '@/shared/components/Inputs/FieldText.vue';
 import ModalBase from '@/shared/components/ModalBase.vue';
+import AccordionLoading from '@/shared/components/AccordionLoading.vue';
 import { useSiteConfigStore } from '@/shared/stores/config.store';
+import { base64UrlToBuffer, bufferToBase64Url } from '@/shared/utils/genericFuntions';
+
 import {
   deleteFingerReg,
   getSettingAction,
@@ -256,9 +262,8 @@ import {
   postFingerRegVerify,
   saveSettingAction,
 } from '@/features/account/services';
-import { base64UrlToBuffer, bufferToBase64Url } from '@/shared/utils/genericFuntions';
 import type { FingerprintList } from '@/features/account/interfaces/user.interface';
-import UpdatePass from '../components/UpdatePass.vue';
+import UpdatePass from '@/features/account/components/UpdatePass.vue';
 
 const configStore = useSiteConfigStore();
 const toast = useToast();
@@ -271,6 +276,7 @@ const deviceNameModel = ref('');
 const deviceModalRef = ref<InstanceType<typeof ModalBase> | null>(null);
 const delFingerModalRef = ref<InstanceType<typeof ModalBase> | null>(null);
 const idToDelete = ref('');
+const loadingPageData = ref(true);
 
 let resolveModal: ((value: string) => void) | null = null;
 let rejectModal: (() => void) | null = null;
@@ -286,12 +292,14 @@ const langOptions = [
   { id: 'radioEn', value: 'en', label: 'SelectOptions.English' },
 ] as const;
 
-onMounted(async () => {
-  await loadSettings();
+onMounted(() => {
   configStore.desactivateSpinner();
+  loadSettings();
 });
 
 const loadSettings = async () => {
+  loadingPageData.value = true;
+
   const { ok, message, data } = await getSettingAction();
 
   if (ok) {
@@ -301,6 +309,8 @@ const loadSettings = async () => {
   } else {
     toast.error(message || t('Messages.ErrorLoading'));
   }
+
+  loadingPageData.value = false;
 };
 
 const addFingerprint = async () => {
@@ -369,6 +379,7 @@ const addFingerprint = async () => {
     };
 
     const respVerify = await postFingerRegVerify(commandVerify);
+    configStore.desactivateSpinner();
 
     if (!respVerify.ok) {
       toast.error(respVerify.message || t('Messages.ErrorUpdate'));
@@ -397,7 +408,7 @@ const addFingerprint = async () => {
     } else {
       toast.error(t('Messages.ErrorUpdate'));
     }
-  } finally {
+
     configStore.desactivateSpinner();
   }
 };
@@ -410,6 +421,7 @@ const deleteFingerprint = async () => {
 
   configStore.activeSpinner(t('Messages.Update'));
   const { ok, message } = await deleteFingerReg(idToDelete.value);
+  configStore.desactivateSpinner();
 
   idToDelete.value = '';
 
@@ -418,10 +430,9 @@ const deleteFingerprint = async () => {
     return;
   }
 
-  await loadSettings();
   delFingerModalRef.value?.close();
   toast.success(t('Messages.SuccessUpdate'));
-  configStore.desactivateSpinner();
+  loadSettings();
 };
 
 const requestDeviceNameFromUser = () => {

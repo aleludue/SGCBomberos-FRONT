@@ -12,7 +12,9 @@
     />
 
     <div class="d-flex flex-column">
-      <form @submit.prevent="saveNewRole">
+      <FormLoading :active="loadingPageData" :section="2" />
+
+      <form v-if="!loadingPageData" @submit.prevent="saveNewRole">
         <FormTitle :titleText="$t('FormSections.BaseData')" />
         <div class="row mb-3">
           <FieldText
@@ -63,6 +65,7 @@ import SectionTitle from '@/shared/components/SectionTitle.vue';
 import FormTitle from '@/shared/components/FormTitle.vue';
 import BtnConfirm from '@/shared/components/Button/BtnConfirm.vue';
 import FieldText from '@/shared/components/Inputs/FieldText.vue';
+import FormLoading from '@/shared/components/FormLoading.vue';
 import { useSiteConfigStore } from '@/shared/stores/config.store';
 
 import { getSiteModules, saveRole } from '@/features/roles/services/roles.action';
@@ -85,17 +88,19 @@ const roleDetails = ref({
 });
 
 const modulesDetail = ref<SiteModulesData[]>([]);
+const loadingPageData = ref(true);
 
 onMounted(async () => {
+  desactivateSpinner();
+
   const { ok, data } = await getSiteModules();
 
   if (ok && data) {
     modulesDetail.value = data;
+    loadingPageData.value = false;
   } else {
     toast.error(t('Messages.ErrorLoading'));
   }
-
-  desactivateSpinner();
 });
 
 const saveNewRole = handleSubmit(async (values) => {

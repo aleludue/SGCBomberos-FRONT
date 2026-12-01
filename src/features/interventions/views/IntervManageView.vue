@@ -130,9 +130,7 @@ const manageUser = async (isApprove: boolean) => {
   }
 
   activeSpinner(t('Messages.Update'));
-
   const { ok, message } = await updateIntervStatus(selectedRowId.value, isApprove);
-
   desactivateSpinner();
 
   if (ok) {

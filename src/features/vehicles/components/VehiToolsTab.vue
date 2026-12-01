@@ -1,6 +1,8 @@
 <template>
   <div class="tab-pane fade" id="tools-tab-pane" role="tabpanel" tabindex="0">
-    <div class="d-flex flex-column gap-2">
+    <AccordionLoading :active="loadingPageData" />
+
+    <div v-if="!loadingPageData" class="d-flex flex-column gap-2">
       <div class="row row-cols-2 row-cols-sm-auto g-2">
         <BtnTable
           :activeBtn="true"
@@ -217,6 +219,7 @@ import FieldText from '@/shared/components/Inputs/FieldText.vue';
 import FieldNumber from '@/shared/components/Inputs/FieldNumber.vue';
 import FieldReadOnly from '@/shared/components/Inputs/FieldReadOnly.vue';
 import FieldSelector from '@/shared/components/Inputs/FieldSelector.vue';
+import AccordionLoading from '@/shared/components/AccordionLoading.vue';
 
 import type {
   ToolListDet,
@@ -253,6 +256,7 @@ const emit = defineEmits<{
 const vehiToolList = ref<VehicleToolsData[] | null>(null);
 const selectedRowId = ref('');
 const selectVehiTool = ref<ToolListDet | null>(null);
+const loadingPageData = ref(true);
 
 const stockModeSelect = ref<number>(1);
 const toolsListSelect = ref<{ id: string; name: string }[]>([]);
@@ -279,17 +283,21 @@ onMounted(async () => {
     }));
   } else {
     toast.error(toolTypes.message ?? t('Messages.ErrorLoading'));
-  }
-
-  if (props.id === '') {
     return;
   }
 
-  await loadDataTable();
+  if (props.id === '') {
+    loadingPageData.value = false;
+    return;
+  }
+
+  loadDataTable();
 });
 
 const loadDataTable = async () => {
+  loadingPageData.value = true;
   vehiToolList.value = [];
+
   const { ok, data, message } = await getVehicleToolsDetails(props.id);
 
   if (ok) {
@@ -297,6 +305,8 @@ const loadDataTable = async () => {
   } else {
     toast.error(message ?? t('Messages.ErrorLoading'));
   }
+
+  loadingPageData.value = false;
 };
 
 const addVehiTool = () => {
@@ -371,19 +381,16 @@ const delVehiTool = async () => {
 };
 
 const evalResultService = async (ok: boolean, message: string | undefined) => {
+  desactivateSpinner();
+
   if (ok) {
     toast.success(message);
     resetModal();
     vehiToolManageModalRef.value?.close();
-
-    activeSpinner(t('Messages.Loading'));
-    await loadDataTable();
-    desactivateSpinner();
+    loadDataTable();
   } else {
     toast.error(message || t('Messages.ErrorDelete'));
   }
-
-  desactivateSpinner();
 };
 
 const resetModal = () => {

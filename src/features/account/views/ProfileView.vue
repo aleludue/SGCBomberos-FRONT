@@ -8,7 +8,9 @@
     />
 
     <div class="d-flex flex-column">
-      <form @submit.prevent="saveChanges">
+      <FormLoading :active="loadingPageData" :section="4" />
+
+      <form v-if="!loadingPageData" @submit.prevent="saveChanges">
         <FormTitle :titleText="$t('FormSections.BaseData')" />
         <div class="row mb-3">
           <FieldText
@@ -176,6 +178,7 @@ import FieldNumber from '@/shared/components/Inputs/FieldNumber.vue';
 import FieldPhone from '@/shared/components/Inputs/FieldPhone.vue';
 import FieldDate from '@/shared/components/Inputs/FieldDate.vue';
 import BtnConfirm from '@/shared/components/Button/BtnConfirm.vue';
+import FormLoading from '@/shared/components/FormLoading.vue';
 
 import { getProfileDetail, updateProfileDetail } from '@/features/account/services/profile.action';
 import { getInstitutions } from '@/features/institution/services/institution.action';
@@ -212,8 +215,11 @@ const localidadList = ref<{ id: string; name: string }[]>([]);
 const docTypesList = ref<{ id: string; name: string }[]>([]);
 const institutionList = ref<{ id: string; name: string }[]>([]);
 const genderOptions = genericOptionsList().genderList;
+const loadingPageData = ref(true);
 
 onMounted(async () => {
+  desactivateSpinner();
+
   const [docTypesDet, provDetail, instDetail, profDet] = await Promise.all([
     getDocTypesList(),
     getProvincesList(),
@@ -236,14 +242,13 @@ onMounted(async () => {
     if (profDet.ok && profDet.data) {
       Object.assign(profileDetails, profDet.data);
       resetForm({ values: { ...profDet.data } });
+      loadingPageData.value = false;
     } else {
       toast.error(t('Messages.ErrorLoading'));
     }
   } else {
     toast.error(t('Messages.ErrorLoading'));
   }
-
-  desactivateSpinner();
 });
 
 const saveChanges = handleSubmit(async (values) => {

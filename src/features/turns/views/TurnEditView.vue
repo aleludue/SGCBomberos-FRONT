@@ -12,7 +12,9 @@
     />
 
     <div class="d-flex flex-column">
-      <form @submit.prevent="saveEditTurn">
+      <FormLoading :active="loadingPageData" :sections="2" />
+
+      <form v-if="!loadingPageData" @submit.prevent="saveEditTurn">
         <FormTitle :titleText="$t('FormSections.BaseData')" />
         <div class="row mb-3">
           <FieldText
@@ -84,12 +86,13 @@ import SectionTitle from '@/shared/components/SectionTitle.vue';
 import FieldText from '@/shared/components/Inputs/FieldText.vue';
 import FormTitle from '@/shared/components/FormTitle.vue';
 import BtnConfirm from '@/shared/components/Button/BtnConfirm.vue';
+import FormLoading from '@/shared/components/FormLoading.vue';
 import { useSiteConfigStore } from '@/shared/stores/config.store';
 
 import { getBombInService } from '@/features/bomberos/services/bomberos.action';
 import { editTurn, getTurnDetail } from '@/features/turns/services/turns.action';
 import FieldReadOnly from '@/shared/components/Inputs/FieldReadOnly.vue';
-import type { SaveTurn } from '../interfaces/turns.interfaces';
+import type { SaveTurn } from '@/features/turns/interfaces/turns.interfaces';
 
 const { activeSpinner, desactivateSpinner } = useSiteConfigStore();
 const route = useRoute();
@@ -105,8 +108,11 @@ const turnDetails = ref({
 });
 
 const bombList = ref<{ id: string; name: string }[]>([]);
+const loadingPageData = ref(true);
 
 onMounted(async () => {
+  desactivateSpinner();
+
   const [respBombList, respTurnDet] = await Promise.all([
     getBombInService(),
     getTurnDetail(route.params.id as string),
@@ -124,11 +130,11 @@ onMounted(async () => {
     turnDetails.value.description = respTurnDet.data.description;
     turnDetails.value.rotationOrder = respTurnDet.data.rotationOrder.toString();
     turnDetails.value.bombSelec = respTurnDet.data.bomberos;
+
+    loadingPageData.value = false;
   } else {
     toast.error(t('Messages.ErrorLoading'));
   }
-
-  if (respTurnDet.ok && respTurnDet.data) desactivateSpinner();
 });
 
 const saveEditTurn = handleSubmit(async (values) => {

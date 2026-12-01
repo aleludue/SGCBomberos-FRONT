@@ -1,42 +1,43 @@
 <template>
   <div class="tab-pane fade" id="maint-tab-pane" role="tabpanel" tabindex="0">
     <div class="d-flex flex-column gap-2">
-      <div class="row row-cols-2 row-cols-sm-auto g-2">
-        <BtnTable
-          :activeBtn="true"
-          btnClass="btn-action-add"
-          icon="bi-file-earmark-plus"
-          :text="t('Buttons.Add')"
-          data-bs-toggle="modal"
-          data-bs-target="#vehiMantModal"
-          @click="addVehiMaint"
-        />
-
-        <BtnTable
-          :activeBtn="activeVehiMaint !== null"
-          btnClass="btn-action-edit"
-          icon="bi-pencil-square"
-          :text="t('Buttons.Edit')"
-          data-bs-toggle="modal"
-          data-bs-target="#vehiMantModal"
-          @click="editVehiMaint"
-        />
-
-        <BtnTable
-          :activeBtn="activeVehiMaint !== null"
-          btnClass="btn-action-delete"
-          icon="bi-file-earmark-minus"
-          :text="t('Buttons.Delete')"
-          data-bs-toggle="modal"
-          data-bs-target="#vehiMantDeleteModal"
-        />
-      </div>
-
       <Table
         :tableHeads="tableHeads"
         :tableData="tableData"
+        :loading="loadingDataTable"
         v-model:select-row-id="selectedRowId"
-      />
+      >
+        <div class="row row-cols-2 row-cols-sm-auto g-2 mx-0">
+          <BtnTable
+            :activeBtn="true"
+            btnClass="btn-action-add"
+            icon="bi-file-earmark-plus"
+            :text="t('Buttons.Add')"
+            data-bs-toggle="modal"
+            data-bs-target="#vehiMantModal"
+            @click="addVehiMaint"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-edit"
+            icon="bi-pencil-square"
+            :text="t('Buttons.Edit')"
+            data-bs-toggle="modal"
+            data-bs-target="#vehiMantModal"
+            @click="editVehiMaint"
+          />
+
+          <BtnTable
+            :activeBtn="selectedRowId !== ''"
+            btnClass="btn-action-delete"
+            icon="bi-file-earmark-minus"
+            :text="t('Buttons.Delete')"
+            data-bs-toggle="modal"
+            data-bs-target="#vehiMantDeleteModal"
+          />
+        </div>
+      </Table>
     </div>
 
     <ModalBase
@@ -84,7 +85,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useToast } from 'vue-toastification';
 import { useForm } from 'vee-validate';
@@ -125,11 +126,11 @@ const emit = defineEmits<{
 
 const tableHeads = [t('FormField.RealizationDate'), t('FormField.Description')];
 const tableData = ref<VehicleMaintenanceData[]>([]);
-const activeVehiMaint = ref<VehicleMaintenanceData | null>(null);
 const isNewVehiTMant = ref(false);
 const selectedRowId = ref('');
 const vehiMantDeleteModalRef = ref<InstanceType<typeof ModalBase> | null>(null);
 const vehiMantModalRef = ref<InstanceType<typeof ModalBase> | null>(null);
+const loadingDataTable = ref(true);
 
 const modalRegDetail = ref<VehicleMaintenanceData>({
   id: '',
@@ -142,11 +143,13 @@ onMounted(async () => {
     return;
   }
 
-  await loadDataTable();
+  loadDataTable();
 });
 
 const loadDataTable = async () => {
+  loadingDataTable.value = true;
   tableData.value = [];
+
   const { ok, data, message } = await getVehicleMaintenanceDetails(props.id);
 
   if (ok) {
@@ -162,6 +165,8 @@ const loadDataTable = async () => {
   } else {
     toast.error(message ?? t('Messages.ErrorLoading'));
   }
+
+  loadingDataTable.value = false;
 };
 
 const addVehiMaint = () => {
@@ -176,11 +181,13 @@ const addVehiMaint = () => {
 };
 
 const editVehiMaint = () => {
-  if (activeVehiMaint.value) {
+  const mantDet = tableData.value.find((tl) => tl.id === selectedRowId.value);
+
+  if (mantDet) {
     isNewVehiTMant.value = false;
-    modalRegDetail.value.id = activeVehiMaint.value.id;
-    modalRegDetail.value.description = activeVehiMaint.value.description;
-    modalRegDetail.value.maintenanceDate = localDateToIso(activeVehiMaint.value.maintenanceDate);
+    modalRegDetail.value.id = mantDet.id;
+    modalRegDetail.value.description = mantDet.description;
+    modalRegDetail.value.maintenanceDate = localDateToIso(mantDet.maintenanceDate);
     resetForm();
   }
 };
@@ -201,36 +208,30 @@ const saveVehiMant = handleSubmit(async () => {
         modalRegDetail.value.description,
       );
 
+  desactivateSpinner();
+
   if (ok) {
     toast.success(message);
     vehiMantModalRef.value?.close();
-    await loadDataTable();
+    loadDataTable();
   } else {
     toast.error(message || t('Messages.ErrorUpdate'));
   }
-
-  desactivateSpinner();
 });
 
 const deleteVehiMaint = async () => {
-  if (activeVehiMaint.value) {
+  if (selectedRowId.value) {
     activeSpinner(t('Messages.Delete'));
-
-    const result = await deleteVehicleMaintenance(activeVehiMaint.value.id, props.id);
+    const result = await deleteVehicleMaintenance(selectedRowId.value, props.id);
+    desactivateSpinner();
 
     if (result.ok) {
       toast.success(result.message);
       vehiMantDeleteModalRef.value?.close();
-      await loadDataTable();
+      loadDataTable();
     } else {
       toast.error(result.message || t('Messages.ErrorDelete'));
     }
-
-    desactivateSpinner();
   }
 };
-
-watch(selectedRowId, (newId: string) => {
-  activeVehiMaint.value = tableData.value.find((tl) => tl.id === newId) || null;
-});
 </script>

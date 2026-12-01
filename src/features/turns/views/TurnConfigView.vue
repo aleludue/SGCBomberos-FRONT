@@ -11,7 +11,9 @@
     />
 
     <div class="d-flex flex-column">
-      <form @submit.prevent="saveConfigTurn">
+      <FormLoading :active="loadingPageData" :sections="2" />
+
+      <form v-if="!loadingPageData" @submit.prevent="saveConfigTurn">
         <FormTitle :titleText="$t('FormSections.BaseData')" />
         <div class="row mb-3">
           <FieldDate
@@ -79,6 +81,7 @@ import FormTitle from '@/shared/components/FormTitle.vue';
 import BtnConfirm from '@/shared/components/Button/BtnConfirm.vue';
 import FieldDate from '@/shared/components/Inputs/FieldDate.vue';
 import FieldNumber from '@/shared/components/Inputs/FieldNumber.vue';
+import FormLoading from '@/shared/components/FormLoading.vue';
 import { useSiteConfigStore } from '@/shared/stores/config.store';
 
 import { editTurnConfig, getTurnConfig } from '@/features/turns/services/turns.action';
@@ -90,6 +93,7 @@ const { t } = useI18n();
 const { handleSubmit } = useForm();
 
 const turnsListRef = ref<HTMLElement | null>(null);
+const loadingPageData = ref(true);
 
 const configDet = ref({
   startDate: undefined as Date | undefined,
@@ -98,6 +102,8 @@ const configDet = ref({
 });
 
 onMounted(async () => {
+  desactivateSpinner();
+
   const { ok, data } = await getTurnConfig();
 
   if (ok) {
@@ -114,10 +120,10 @@ onMounted(async () => {
 
     await nextTick();
     initSortable();
+    loadingPageData.value = false;
   } else {
     toast.error(t('Messages.ErrorLoading'));
   }
-  desactivateSpinner();
 });
 
 const initSortable = () => {
@@ -164,6 +170,7 @@ const saveConfigTurn = handleSubmit(async (values) => {
   } else {
     toast.error(message ?? t('Messages.ErrorUpdate'));
   }
+
   desactivateSpinner();
 });
 </script>

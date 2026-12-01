@@ -11,7 +11,9 @@
     />
 
     <div class="d-flex flex-column">
-      <form @submit.prevent="saveNewTurn">
+      <FormLoading :active="loadingPageData" :sections="2" />
+
+      <form v-if="!loadingPageData" @submit.prevent="saveNewTurn">
         <FormTitle :titleText="$t('FormSections.BaseData')" />
         <div class="row mb-3">
           <FieldText
@@ -78,6 +80,7 @@ import SectionTitle from '@/shared/components/SectionTitle.vue';
 import FieldText from '@/shared/components/Inputs/FieldText.vue';
 import FormTitle from '@/shared/components/FormTitle.vue';
 import BtnConfirm from '@/shared/components/Button/BtnConfirm.vue';
+import FormLoading from '@/shared/components/FormLoading.vue';
 import { useSiteConfigStore } from '@/shared/stores/config.store';
 
 import { saveTurn } from '@/features/turns/services/turns.action';
@@ -97,8 +100,11 @@ const turnDetails = ref({
 });
 
 const bombList = ref<{ id: string; name: string }[]>([]);
+const loadingPageData = ref(true);
 
 onMounted(async () => {
+  desactivateSpinner();
+
   const { ok, data } = await getBombInService();
 
   if (ok && data) {
@@ -108,11 +114,11 @@ onMounted(async () => {
         name: bomb.internalNum + ' - ' + bomb.fullName,
       });
     });
+
+    loadingPageData.value = false;
   } else {
     toast.error(t('Messages.ErrorLoading'));
   }
-
-  desactivateSpinner();
 });
 
 const saveNewTurn = handleSubmit(async (values) => {

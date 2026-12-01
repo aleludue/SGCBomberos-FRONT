@@ -12,7 +12,9 @@
     />
 
     <div class="d-flex flex-column">
-      <form @submit.prevent="saveEditRole">
+      <FormLoading :active="loadingPageData" :section="2" />
+
+      <form v-if="!loadingPageData" @submit.prevent="saveEditRole">
         <FormTitle :titleText="$t('FormSections.BaseData')" />
         <div class="row mb-3">
           <FieldText
@@ -63,6 +65,7 @@ import SectionTitle from '@/shared/components/SectionTitle.vue';
 import FormTitle from '@/shared/components/FormTitle.vue';
 import BtnConfirm from '@/shared/components/Button/BtnConfirm.vue';
 import FieldText from '@/shared/components/Inputs/FieldText.vue';
+import FormLoading from '@/shared/components/FormLoading.vue';
 import { useSiteConfigStore } from '@/shared/stores/config.store';
 
 import RoleModulesCheck from '@/features/institution/components/RoleModulesCheck.vue';
@@ -80,6 +83,7 @@ const route = useRoute();
 
 const modulesDetail = ref<SiteModulesData[]>([]);
 const roleId = computed(() => route.params.id ?? '').value.toString();
+const loadingPageData = ref(true);
 
 const roleDetails = ref({
   name: undefined as string | undefined,
@@ -88,6 +92,8 @@ const roleDetails = ref({
 });
 
 onMounted(async () => {
+  desactivateSpinner();
+
   const [siteModResult, roleDetResult] = await Promise.all([
     getSiteModules(),
     getRoleDetail(roleId),
@@ -101,11 +107,11 @@ onMounted(async () => {
       details: roleDetResult.data.detail,
       modules: roleDetResult.data.modules,
     };
+
+    loadingPageData.value = false;
   } else {
     toast.error(t('Messages.ErrorLoading'));
   }
-
-  desactivateSpinner();
 });
 
 const saveEditRole = handleSubmit(async (values) => {

@@ -1,7 +1,8 @@
 <template>
   <div class="tab-pane fade show active" id="data-tab-pane" role="tabpanel" tabindex="0">
     <div class="d-flex flex-column">
-      <form @submit.prevent="saveVehiData">
+      <FormLoading :active="loadingPageData" :sections="2" />
+      <form v-if="!loadingPageData" @submit.prevent="saveVehiData">
         <FormTitle :titleText="$t('FormSections.BaseData')" />
         <div class="row mb-3">
           <FieldText
@@ -97,8 +98,9 @@ import FieldDate from '@/shared/components/Inputs/FieldDate.vue';
 import FormTitle from '@/shared/components/FormTitle.vue';
 import FieldSwitch from '@/shared/components/Inputs/FieldSwitch.vue';
 import BtnConfirm from '@/shared/components/Button/BtnConfirm.vue';
-import { useSiteConfigStore } from '@/shared/stores/config.store';
+import FormLoading from '@/shared/components/FormLoading.vue';
 import FieldSelector from '@/shared/components/Inputs/FieldSelector.vue';
+import { useSiteConfigStore } from '@/shared/stores/config.store';
 
 import {
   getVehicleDetails,
@@ -123,6 +125,7 @@ const props = withDefaults(
   },
 );
 
+const loadingPageData = ref(true);
 const vehiTypesList = ref<{ id: string; name: string }[]>([]);
 const vehiDetail = reactive({
   mark: '',
@@ -143,9 +146,11 @@ onMounted(async () => {
     vehiTypesList.value = vehiTypes.data;
   } else {
     toast.error(vehiTypes.message ?? t('Messages.ErrorLoading'));
+    return;
   }
 
   if (props.id === '') {
+    loadingPageData.value = false;
     return;
   }
 
@@ -156,6 +161,7 @@ onMounted(async () => {
       vehiTypesList.value.find((v) => v.name === vehiData.data!.vehicleType)?.id ?? '';
     Object.assign(vehiDetail, vehiData.data);
     resetForm({ values: { ...vehiData.data } });
+    loadingPageData.value = false;
   } else {
     toast.error(vehiData.message ?? t('Messages.ErrorLoading'));
   }

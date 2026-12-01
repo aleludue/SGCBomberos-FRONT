@@ -89,9 +89,9 @@ const tableHeads = [t('FormField.Name'), t('FormField.Detail')];
 const roleDeleteModalRef = ref<InstanceType<typeof ModalBase> | null>(null);
 const loadingDataTable = ref(true);
 
-onMounted(async () => {
+onMounted(() => {
   desactivateSpinner();
-  await loadDataTable();
+  loadDataTable();
 });
 
 const loadDataTable = async () => {
@@ -135,18 +135,16 @@ const editRole = async () => {
 const delRole = async () => {
   if (selectedRowId.value) {
     activeSpinner(t('Messages.Delete'));
-
     const { ok, message } = await deleteRole(selectedRowId.value);
+    desactivateSpinner();
 
     if (ok) {
       toast.success(message);
       roleDeleteModalRef.value?.close();
-      await loadDataTable();
+      loadDataTable();
     } else {
       toast.error(message || t('Messages.ErrorDelete'));
     }
-
-    desactivateSpinner();
   } else {
     toast.error(t('Validations.NoSelected'));
   }

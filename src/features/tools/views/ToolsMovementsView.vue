@@ -10,7 +10,9 @@
       ]"
     />
 
-    <div class="d-flex flex-column">
+    <FormLoading :active="loadingPageData" :sections="2" />
+
+    <div v-if="!loadingPageData" class="d-flex flex-column">
       <FormTitle :titleText="$t('FormSections.ToolDetails')" />
 
       <div class="row mb-3">
@@ -39,6 +41,7 @@ import SectionTitle from '@/shared/components/SectionTitle.vue';
 import FormTitle from '@/shared/components/FormTitle.vue';
 import FieldReadOnly from '@/shared/components/Inputs/FieldReadOnly.vue';
 import Table from '@/shared/components/Table.vue';
+import FormLoading from '@/shared/components/FormLoading.vue';
 import { useSiteConfigStore } from '@/shared/stores/config.store';
 
 import { getToolsMovements } from '@/features/tools/services/tools.actions';
@@ -57,6 +60,8 @@ const toolDet = ref({
 });
 
 const movementsData = ref<ToolMovDetailsData[]>([]);
+const loadingPageData = ref(true);
+
 const tableHeads = [
   t('FormField.Date'),
   t('FormField.MovementType'),
@@ -66,6 +71,8 @@ const tableHeads = [
 ];
 
 onMounted(async () => {
+  desactivateSpinner();
+
   const { ok, data, message } = await getToolsMovements(route.params.id as string);
 
   if (ok && data) {
@@ -81,10 +88,10 @@ onMounted(async () => {
       vehicle: entry.vehicle,
       description: entry.description || '-',
     }));
+
+    loadingPageData.value = false;
   } else {
     toast.error(message || t('Messages.ErrorLoading'));
   }
-
-  desactivateSpinner();
 });
 </script>

@@ -39,7 +39,9 @@
     </button>
   </nav>
 
-  <form @submit.prevent="saveIntervData">
+  <FormLoading :active="loadingPageData" />
+
+  <form v-if="!loadingPageData" @submit.prevent="saveIntervData">
     <div class="tab-content">
       <IntervDataTab :is-edit="props.isEdit" :bomb-list="bombList" :initial-data="intervData" />
 
@@ -91,6 +93,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useForm } from 'vee-validate';
 
 import BtnConfirm from '@/shared/components/Button/BtnConfirm.vue';
+import FormLoading from '@/shared/components/FormLoading.vue';
 import { useSiteConfigStore } from '@/shared/stores/config.store';
 
 import IntervDataTab from '@/features/interventions/components/IntervDataTab.vue';
@@ -143,8 +146,11 @@ const vehiCompSelec = ref<{ vehicleId: string; driverId: string; name: string }[
 const intervData = ref<IntervDataDet>();
 const showErrorRes = ref(false);
 const isDraft = ref(false);
+const loadingPageData = ref(true);
 
 onMounted(async () => {
+  desactivateSpinner();
+
   const [bombInServDetail, vehiclesDetail] = await Promise.all([
     getBombInService(),
     getVehicles(null, null, true, null),
@@ -172,12 +178,11 @@ onMounted(async () => {
       });
     });
 
-    if (intervId.value) await loadEditData();
+    if (intervId.value) loadEditData();
+    else loadingPageData.value = false;
   } else {
     toast.error(t('Messages.ErrorLoading'));
   }
-
-  desactivateSpinner();
 });
 
 const loadEditData = async () => {
@@ -229,6 +234,7 @@ const loadEditData = async () => {
     listDmgPeople.value = data.dmgPeople;
     listDmgProp.value = data.dmgProperties;
     listDmgVehi.value = data.dmgVehicles;
+    loadingPageData.value = false;
   } else {
     toast.error(message ?? t('Messages.ErrorLoading'));
   }

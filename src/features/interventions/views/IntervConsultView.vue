@@ -156,9 +156,9 @@ const currentFilters = reactive({
   dateTo: undefined as Date | undefined,
 });
 
-onMounted(async () => {
+onMounted(() => {
   desactivateSpinner();
-  await loadDataTable();
+  loadDataTable();
 });
 
 const loadDataTable = async () => {
@@ -214,18 +214,16 @@ const showInterv = async () => {
 const delInterv = async () => {
   if (selectedRowId.value) {
     activeSpinner(t('Messages.Delete'));
-
     const result = await deleteIntervention(selectedRowId.value);
+    desactivateSpinner();
 
     if (result.ok) {
       toast.success(result.message);
       intervDeleteModalRef.value?.close();
-      await loadDataTable();
+      loadDataTable();
     } else {
       toast.error(result.message || t('Messages.ErrorDelete'));
     }
-
-    desactivateSpinner();
   }
 };
 
@@ -245,6 +243,6 @@ const filterClear = async () => {
   currentFilters.status = 'All';
   currentFilters.dateFrom = undefined;
   currentFilters.dateTo = undefined;
-  await loadDataTable();
+  loadDataTable();
 };
 </script>
